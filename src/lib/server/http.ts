@@ -88,3 +88,12 @@ export const idParam = (v: string | undefined) => {
   if (!Number.isInteger(n) || n <= 0) throw badRequest("Invalid id");
   return n;
 };
+
+/**
+ * Client IP for rate limiting. The reverse proxy (Nginx sets X-Forwarded-For to the peer address;
+ * Apache appends it) puts the real address last, so earlier, client-supplied entries are ignored.
+ */
+export function clientIp(req: NextRequest): string {
+  const parts = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  return (parts[parts.length - 1] ?? "local").slice(0, 64);
+}

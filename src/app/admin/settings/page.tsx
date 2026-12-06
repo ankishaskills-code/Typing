@@ -13,7 +13,7 @@ type S = {
   app_name: string; institute_name: string; institute_address: string; institute_logo: string;
   certificate_title: string; certificate_signatory: string; certificate_signatory_title: string; certificate_min_wpm: number; certificate_min_accuracy: number; certificate_min_duration: number;
   test_durations: number[]; allow_custom_duration: boolean; default_layout: string; default_daily_goal: number;
-  leaderboard_enabled: boolean; leaderboard_min_accuracy: number; grade_rules: Grade[]; sound_default: boolean; block_paste: boolean; utc_offset: string;
+  leaderboard_enabled: boolean; leaderboard_min_accuracy: number; grade_rules: Grade[]; sound_default: boolean; block_paste: boolean; utc_offset: string; allow_student_signup: boolean; signup_certificate_note: string;
 };
 
 function Section({ id, title, desc, children }: { id?: string; title: string; desc?: string; children: React.ReactNode }) {
@@ -121,6 +121,10 @@ export default function AdminSettings() {
             <button type="button" className="btn-secondary btn-sm mt-2" disabled={s.grade_rules.length >= 10} onClick={() => set("grade_rules", [...s.grade_rules, { grade: "", minNetWpm: 0, minAccuracy: 0 }])}>+ Add grade</button>
             <p className="muted mt-2 text-xs">Results that meet no rule get grade F. Changes apply to new results only.</p>
           </div>
+        </Section>
+        <Section title="Public sign-up" desc="Anyone can create a free student account at /signup. Their certificates are not downloadable: they request one, you approve it under Certificates and hand it over.">
+          <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={s.allow_student_signup} onChange={(e) => set("allow_student_signup", e.target.checked)} data-testid="allow-signup" /> Allow students to sign up themselves (free)</label>
+          <div className="sm:col-span-2"><label className="label" htmlFor="scn">Message shown to self-registered students about certificates</label><input id="scn" className="input" maxLength={300} value={s.signup_certificate_note} onChange={(e) => set("signup_certificate_note", e.target.value)} placeholder="e.g. Collect your certificate from the institute office. Phone: …" /></div>
         </Section>
         <Section title="Students &amp; behaviour">
           <div><label className="label" htmlFor="goal">Default daily goal (minutes)</label><input id="goal" className="input" type="number" min={5} max={240} value={s.default_daily_goal} onChange={(e) => set("default_daily_goal", Number(e.target.value))} /></div>

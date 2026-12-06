@@ -28,7 +28,7 @@ export default function AdminHome() {
         <StatCard icon="🟢" tone="green" label="Practised today" value={c.active_today} />
         <StatCard icon="📝" tone="amber" label="Tests today" value={c.attempts_today} sub={`${c.attempts} total`} />
         <StatCard icon="⏱️" tone="slate" label="Practice hours" value={fmtNum(c.practice_hours)} />
-        <StatCard icon="🏅" tone="rose" label="Certificates" value={c.certificates} sub={c.avg_wpm_30d ? `avg ${fmtNum(c.avg_wpm_30d)} WPM (30 d)` : undefined} />
+        <StatCard icon="🏅" tone="rose" label="Certificates" value={c.certificates} sub={c.certificate_requests ? `${c.certificate_requests} request(s) waiting` : c.avg_wpm_30d ? `avg ${fmtNum(c.avg_wpm_30d)} WPM (30 d)` : undefined} />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card card-pad lg:col-span-2">

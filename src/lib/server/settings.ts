@@ -23,6 +23,8 @@ export interface AppSettings {
   sound_default: boolean;
   block_paste: boolean;
   utc_offset: string; // institute time zone for daily goals/streaks, e.g. +05:30
+  allow_student_signup: boolean; // anyone can create a free student account at /signup
+  signup_certificate_note: string; // shown to self-registered students instead of a certificate download
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -46,6 +48,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   sound_default: true,
   block_paste: true,
   utc_offset: "+05:30",
+  allow_student_signup: true,
+  signup_certificate_note: "Certificates are issued by the institute. Contact the institute to collect yours.",
 };
 
 let cache: { at: number; value: AppSettings } | null = null;
@@ -93,5 +97,6 @@ export function publicSettings(s: AppSettings) {
     certificate_min_duration: s.certificate_min_duration,
     grade_rules: s.grade_rules,
     utc_offset: s.utc_offset,
+    allow_student_signup: s.allow_student_signup,
   };
 }

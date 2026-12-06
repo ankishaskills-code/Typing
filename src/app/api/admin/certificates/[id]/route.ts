@@ -9,3 +9,10 @@ export const PATCH = route<{ id: string }, typeof body>({ roles: ["admin"], body
   if (!r.affectedRows) throw notFound("Certificate not found");
   return { ok: true };
 });
+
+/** Reject (delete) a certificate request that has not been issued yet. */
+export const DELETE = route<{ id: string }>({ roles: ["admin"] }, async ({ params }) => {
+  const r = await execute("DELETE FROM certificates WHERE id = ? AND status = 'pending'", [idParam(params.id)]);
+  if (!r.affectedRows) throw notFound("No pending request with this id");
+  return { ok: true };
+});

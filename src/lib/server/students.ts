@@ -44,7 +44,7 @@ export async function listStudents(user: SessionUser, f: StudentFilters = {}) {
     params.push(...f.ids);
   }
   const rows = await query<{ id: number } & Record<string, unknown>>(
-    `SELECT s.id, u.id AS user_id, u.name, u.username, u.email, u.is_active, s.roll_no, s.batch, s.phone, s.teacher_id, tu.name AS teacher_name,
+    `SELECT s.id, u.id AS user_id, u.name, u.username, u.email, u.is_active, s.self_registered, s.roll_no, s.batch, s.phone, s.teacher_id, tu.name AS teacher_name,
             s.daily_goal_minutes, s.target_wpm, s.target_accuracy, s.preferred_layout, u.last_login_at, u.created_at,
             (SELECT COUNT(*) FROM test_attempts a WHERE a.student_id = s.id) AS tests,
             (SELECT MAX(net_wpm) FROM test_attempts a WHERE a.student_id = s.id) AS best_wpm,

@@ -115,6 +115,11 @@ The E2E suite covers the QA checklist:
 - **Leaderboard** (by period, language and batch), **profile** (preferred layout, daily goal, target speed, password).
 - Dark/light mode, key sounds, offline-friendly lessons and practice (results recorded offline sync later).
 
+**Public sign-up (free)**
+- Anyone can create a student account at `/signup` (name, username, password, optional email/mobile, the layout to learn) and use lessons, tests, practice and games. The login page links to it. Admins can close sign-up in Settings → Public sign-up.
+- Self-registered students **cannot download certificates**. A qualifying result gets a *Request certificate* button; the request appears under Admin → Certificates → Requests, where the admin approves and prints it (or rejects it). The student then sees it as issued with the message set in Settings, and it verifies publicly, but there is still no download for them.
+- Abuse protection: a hidden honeypot field and at most 30 sign-ups per network per hour.
+
 **Teachers**
 - Their own students only. Class overview: who practised today, who met the daily goal, practice-minutes chart, class-wide weak keys, students who need attention, latest tests.
 - A full report on each student (the same view the student sees) with a PDF export and practice targets (daily minutes, WPM, accuracy).

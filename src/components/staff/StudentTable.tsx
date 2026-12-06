@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Empty, fmtNum } from "@/components/ui/bits";
 
 export type StudentRow = {
-  id: number; user_id: number; name: string; username: string; email: string | null; is_active: number; roll_no: string | null; batch: string | null; phone: string | null;
+  id: number; user_id: number; name: string; username: string; email: string | null; is_active: number; self_registered?: number; roll_no: string | null; batch: string | null; phone: string | null;
   teacher_id: number | null; teacher_name: string | null; daily_goal_minutes: number; target_wpm: number; target_accuracy: number; preferred_layout: string;
   last_login_at: string | null; created_at: string; tests: number; best_wpm: number | null; current_wpm: number | null; avg_accuracy: number | null;
   practice_minutes: number; today_minutes: number | null; last_active: string | null; lessons_completed: number; pending_assignments: number;
@@ -70,7 +70,7 @@ export function StudentTable({ rows, base, actions, selectable, selected, onSele
                 return (
                   <tr key={r.id} className={r.is_active ? "" : "opacity-60"}>
                     {selectable && <td><input type="checkbox" aria-label={`Select ${r.name}`} checked={!!selected?.has(r.id)} onChange={() => { const s = new Set(selected); if (s.has(r.id)) s.delete(r.id); else s.add(r.id); onSelect?.(s); }} /></td>}
-                    <td><Link href={`${base}/${r.id}`} className="font-semibold hover:text-brand-600">{r.name}</Link><div className="muted text-xs">@{r.username}{r.roll_no ? ` · ${r.roll_no}` : ""}{!r.is_active ? " · inactive" : ""}</div></td>
+                    <td><Link href={`${base}/${r.id}`} className="font-semibold hover:text-brand-600">{r.name}</Link>{r.self_registered ? <span className="badge ml-1 bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300" title="Created their own account at /signup">Self sign-up</span> : null}<div className="muted text-xs">@{r.username}{r.roll_no ? ` · ${r.roll_no}` : ""}{!r.is_active ? " · inactive" : ""}</div></td>
                     <td>{r.batch ?? "—"}</td>
                     {showTeacher && <td>{r.teacher_name ?? "—"}</td>}
                     <td className="text-right tabular-nums">{r.current_wpm !== null ? fmtNum(r.current_wpm) : "—"}</td>

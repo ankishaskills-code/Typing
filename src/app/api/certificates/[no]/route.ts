@@ -10,7 +10,7 @@ export const GET = route<{ no: string }>({ roles: "public" }, async ({ params })
             a.net_wpm, a.gross_wpm, a.accuracy, a.grade, a.created_at AS test_date, a.id AS attempt_id
        FROM certificates c JOIN students s ON s.id = c.student_id JOIN users u ON u.id = s.user_id
        JOIN test_attempts a ON a.id = c.attempt_id JOIN keyboard_layouts kl ON kl.code = a.layout
-      WHERE c.certificate_no = ?`,
+      WHERE c.certificate_no = ? AND c.status = 'issued'`,
     [no],
   );
   if (!c) throw notFound("No certificate with this number");

@@ -28,7 +28,7 @@ export async function middleware(req: NextRequest) {
   const redirect = (to: string) => NextResponse.redirect(new URL(to, `${proto === "https" ? "https" : "http"}://${host}`));
 
   if (pathname === "/") return redirect(role ? home(role) : "/login");
-  if (pathname === "/login") return role ? redirect(home(role)) : NextResponse.next();
+  if (pathname === "/login" || pathname === "/signup") return role ? redirect(home(role)) : NextResponse.next();
 
   const needs =
     pathname.startsWith("/admin") ? ["admin"]

@@ -235,6 +235,97 @@ try {
     await ctx.close();
   }
 
+  /* ------------------------------------------- public sign-up and certificate requests */
+  if (run("signup")) {
+    console.log("Public sign-up and admin-issued certificates (≈65 s)");
+    const stamp = Date.now().toString(36);
+    // a fresh "network" per run so the per-IP sign-up limit never trips on repeated local runs
+    const ip = `10.${(Date.now() >> 16) & 255}.${(Date.now() >> 8) & 255}.${Date.now() & 255}`;
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true, extraHTTPHeaders: { "x-forwarded-for": ip } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+    await page.goto(`${BASE}/login`);
+    await page.click("[data-testid=signup-link]");
+    await page.waitForURL("**/signup");
+    check("login page links to free sign-up", page.url().endsWith("/signup"));
+    const name = `Self Learner ${stamp}`;
+    await page.fill("#su-name", name);
+    await page.fill("#su-user", `self_${stamp}`);
+    await page.fill("#su-phone", "9876500000");
+    await page.fill("#su-pw", "SelfLearn123");
+    await page.fill("#su-pw2", "SelfLearn123");
+    await page.click('button:has-text("Create account")');
+    await page.waitForURL("**/dashboard", { timeout: 30000 });
+    check("sign-up creates the account and opens the dashboard", page.url().endsWith("/dashboard"));
+    await page.goto(`${BASE}/signup`);
+    check("signed-in user is sent away from /signup", page.url().endsWith("/dashboard"), page.url());
+    const dup = await api(page, "/api/auth/signup", { method: "POST", body: { name: "Dup", username: `self_${stamp}`, password: "SelfLearn123" } });
+    check("duplicate username is rejected", dup.status === 409, String(dup.status));
+    const bot = await api(page, "/api/auth/signup", { method: "POST", body: { name: "Bot", username: `bot_${stamp}`, password: "SelfLearn123", website: "http://spam" } });
+    check("honeypot blocks bots", bot.status === 400, String(bot.status));
+
+    await page.goto(`${BASE}/tests/1`);
+    await page.click("[data-testid=begin-test]");
+    await page.waitForSelector("[data-testid=typing-area]", { timeout: 10000 });
+    const text = await areaText(page);
+    const typing = page.keyboard.type(text.slice(0, 760), { delay: 95 }).catch(() => {});
+    await page.waitForURL("**/reports/**", { timeout: 75000 });
+    await typing;
+    await page.waitForSelector("[data-result=grade]");
+    const attemptId = Number(page.url().match(/reports\/(\d+)/)[1]);
+    const net = parseFloat(await page.textContent("[data-result=net-wpm]"));
+    const btn = await page.$("[data-testid=certificate]");
+    if (net >= 25 && btn) {
+      check("self-registered student is offered a request, not a download", /Request certificate/.test(await btn.textContent()));
+      let downloaded = false;
+      page.once("download", () => (downloaded = true));
+      await btn.click();
+      await page.waitForSelector("[data-testid=certificate-status]");
+      await page.waitForTimeout(1500);
+      check("request does not download a certificate", !downloaded && !(await page.$("[data-testid=certificate]")));
+      check("report shows the request is waiting for the institute", /requested/i.test(await page.textContent("[data-testid=certificate-status]")));
+      const again = await api(page, "/api/certificates", { method: "POST", body: { attemptId } });
+      check("certificate API never gives the student a certificate number", again.data?.status === "pending" && !again.data?.certificateNo, JSON.stringify(again.data));
+
+      const a = await login(ADMIN);
+      await a.page.goto(`${BASE}/admin/certificates`);
+      await a.page.click("[data-testid=cert-filter-pending]");
+      const row = a.page.locator("[data-testid=cert-row]", { hasText: name });
+      check("admin sees the request", (await row.count()) === 1);
+      const [cd] = await Promise.all([a.page.waitForEvent("download", { timeout: 30000 }), row.locator("[data-testid=cert-approve]").click()]);
+      const cf = path.join(SHOTS, cd.suggestedFilename());
+      await cd.saveAs(cf);
+      check("admin approves and gets the certificate PDF to print", fs.readFileSync(cf).subarray(0, 5).toString() === "%PDF-", cd.suggestedFilename());
+      const no = cd.suggestedFilename().replace(/^certificate-|\.pdf$/g, "");
+      await shot(a.page, "admin-cert-requests");
+      await a.ctx.close();
+
+      await page.reload();
+      await page.waitForSelector("[data-testid=certificate-status]");
+      check("student sees the certificate as issued, still without a download", /issued/i.test(await page.textContent("[data-testid=certificate-status]")) && !(await page.$("[data-testid=certificate]")));
+      const v = await browser.newPage();
+      await v.goto(`${BASE}/verify/${no}`);
+      await v.waitForSelector("[data-testid=verify-status]");
+      check("approved certificate verifies publicly", /Valid/.test(await v.textContent("[data-testid=verify-status]")));
+      await v.close();
+    } else check("qualifying result for the certificate flow", false, `net ${net} WPM`);
+    await shot(page, "signup-report");
+    check("no browser errors in sign-up flow", errors.length === 0, errors.slice(0, 2).join(" | "));
+    await ctx.close();
+
+    // the admin can close sign-up
+    const a = await login(ADMIN);
+    await api(a.page, "/api/admin/settings", { method: "PUT", body: { allow_student_signup: false } });
+    const anon = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": ip } });
+    const closed = await anon.request.post(`${BASE}/api/auth/signup`, { data: { name: "Late", username: `late_${stamp}`, password: "SelfLearn123" } });
+    check("sign-up can be closed by the admin", closed.status() === 403, String(closed.status()));
+    await anon.close();
+    await api(a.page, "/api/admin/settings", { method: "PUT", body: { allow_student_signup: true } });
+    await a.ctx.close();
+  }
+
   /* ------------------------------------------------------------------- games */
   if (run("games")) {
     console.log("Games");

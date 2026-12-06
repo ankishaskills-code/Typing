@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { route, HttpError } from "@/lib/server/http";
+import { route, HttpError, clientIp } from "@/lib/server/http";
 import { createSessionToken, homeFor, setSessionCookie, verifyPassword, type Role } from "@/lib/server/auth";
 import { execute, queryOne } from "@/lib/server/db";
 
 const body = z.object({ identifier: z.string().trim().min(1).max(190), password: z.string().min(1).max(200) });
 
 export const POST = route({ roles: "public", body }, async ({ req, body }) => {
-  const ip = (req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local").trim().slice(0, 64);
+  const ip = clientIp(req);
   const ident = body.identifier.toLowerCase();
   const recent = await queryOne<{ by_ident: number; by_ip: number }>(
     `SELECT SUM(identifier = ? AND success = 0) AS by_ident, SUM(ip = ? AND success = 0) AS by_ip

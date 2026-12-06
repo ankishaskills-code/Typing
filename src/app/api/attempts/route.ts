@@ -14,7 +14,7 @@ export const GET = route({ query: q }, async ({ user, query: qs }) => {
   const attempts = await query(
     `SELECT a.id, a.title, a.layout, a.duration_seconds, a.elapsed_ms, a.gross_wpm, a.net_wpm, a.cpm, a.accuracy, a.total_errors, a.grade, a.created_at,
             c.certificate_no
-       FROM test_attempts a LEFT JOIN certificates c ON c.attempt_id = a.id AND c.is_revoked = 0
+       FROM test_attempts a LEFT JOIN certificates c ON c.attempt_id = a.id AND c.is_revoked = 0 AND c.status = 'issued'
       WHERE a.student_id = ? ORDER BY a.created_at DESC LIMIT ?`,
     [sid, qs.limit],
   );

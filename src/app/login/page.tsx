@@ -1,6 +1,8 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AuthHero, type Brand } from "@/components/AuthHero";
 
 function LoginForm() {
   const router = useRouter();
@@ -9,7 +11,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [brand, setBrand] = useState<{ app_name: string; institute_name: string; institute_logo: string } | null>(null);
+  const [brand, setBrand] = useState<Brand | null>(null);
 
   useEffect(() => {
     fetch("/api/settings/public").then((r) => r.json()).then(setBrand).catch(() => {});
@@ -34,27 +36,11 @@ function LoginForm() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-700 p-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={brand?.institute_logo || "/icon.svg"} alt="" className="h-10 w-10 rounded-xl bg-white/10 object-contain" />
-          <span className="text-xl font-bold">{brand?.app_name ?? "TypeMaster Pro"}</span>
-        </div>
-        <div>
-          <h1 className="text-4xl leading-tight font-bold">Type faster.<br />Type better.<br /><span className="font-mangal">हिंदी भी।</span></h1>
-          <p className="mt-4 max-w-md text-brand-100">Structured lessons, live finger guidance and exam-pattern tests in English, Hindi Mangal (InScript &amp; Remington GAIL) and Kruti Dev.</p>
-          <div className="mt-8 grid max-w-md grid-cols-3 gap-3 text-center text-sm">
-            {[["33+", "Lessons"], ["6", "Games"], ["7", "Layouts"]].map(([n, l]) => (
-              <div key={l} className="rounded-xl bg-white/10 p-3"><div className="text-2xl font-bold">{n}</div>{l}</div>
-            ))}
-          </div>
-        </div>
-        <div className="text-sm text-brand-200">{brand?.institute_name}</div>
-      </div>
+      <AuthHero brand={brand} />
       <div className="flex items-center justify-center p-6">
         <form onSubmit={submit} className="card w-full max-w-sm p-8">
           <h2 className="text-2xl font-bold">Sign in</h2>
-          <p className="muted mt-1 text-sm">Use the account given by your institute.</p>
+          <p className="muted mt-1 text-sm">Use your username or email and password.</p>
           <div className="mt-6 space-y-4">
             <div>
               <label className="label" htmlFor="id">Username or email</label>
@@ -67,6 +53,11 @@ function LoginForm() {
             {error && <div className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-300" role="alert">{error}</div>}
             <button className="btn-primary w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
           </div>
+          {brand?.allow_student_signup && (
+            <p className="muted mt-6 text-center text-sm">
+              New here? <Link href="/signup" className="font-semibold text-brand-600 hover:underline" data-testid="signup-link">Create a free account</Link>
+            </p>
+          )}
         </form>
       </div>
     </div>

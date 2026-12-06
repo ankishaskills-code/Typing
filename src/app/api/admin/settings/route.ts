@@ -32,6 +32,8 @@ const body = z
     sound_default: z.boolean(),
     block_paste: z.boolean(),
     utc_offset: z.string().regex(/^[+-](0\d|1[0-4]):[0-5]\d$/, "Use a UTC offset like +05:30"),
+    allow_student_signup: z.boolean(),
+    signup_certificate_note: z.string().trim().max(300),
   })
   .partial();
 

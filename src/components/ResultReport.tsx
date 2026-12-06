@@ -5,12 +5,15 @@ import { GradeBadge, Spinner } from "@/components/ui/bits";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/client/api";
 import { krutiDevAvailable } from "@/lib/client/fonts";
-import { downloadCertificatePdf, downloadResultPdf, type AttemptForPdf } from "@/lib/client/pdf";
+import { downloadCertificateFor } from "@/lib/client/certificate";
+import { downloadResultPdf, type AttemptForPdf } from "@/lib/client/pdf";
 import { getLayout, prepareKrutiFallback, tokenLabel, type LayoutCode } from "@/typing/layouts";
 
-type Attempt = AttemptForPdf & { layout: string; student_id: number; target_text: string; typed_text: string; test_id: number | null };
+type Attempt = AttemptForPdf & { layout: string; student_id: number; target_text: string; typed_text: string; test_id: number | null; certificate_status: "issued" | "pending" | null };
 type Data = {
   attempt: Attempt;
+  selfRegistered: boolean;
+  signupCertificateNote: string;
   institute: { name: string; address: string; logo: string; app_name: string };
   certificate: { title: string; signatory: string; signatory_title: string; min_wpm: number; min_accuracy: number; min_duration: number };
 };
@@ -77,21 +80,28 @@ export function ResultReport({ id, staff }: { id: string; staff?: boolean }) {
     try { await downloadResultPdf(a, inst); } catch (e) { toast({ kind: "error", title: "PDF failed", body: (e as Error).message }); }
     setBusy("");
   };
+  // self-registered students cannot download certificates: they request one and the admin issues it
+  const requestOnly = data.selfRegistered && !staff;
   const certificate = async () => {
     setBusy("cert");
     try {
-      const r = await api<{ certificateNo: string }>("/api/certificates", { method: "POST", json: { attemptId: a.id } });
-      setData({ ...data, attempt: { ...a, certificate_no: r.certificateNo } });
-      const v = await api<{ certificate: { issued_at: string; test_date: string; layout_name: string } }>(`/api/certificates/${r.certificateNo}`);
-      await downloadCertificatePdf(
-        { certificate_no: r.certificateNo, student_name: a.student_name, net_wpm: a.net_wpm, gross_wpm: a.gross_wpm, accuracy: a.accuracy, grade: a.grade, layout_name: a.layout_name, duration_seconds: a.duration_seconds, test_date: a.created_at, issued_at: v.certificate.issued_at },
-        inst, c, `${location.origin}/verify/${r.certificateNo}`,
-      );
+      if (requestOnly) {
+        const r = await api<{ status: "issued" | "pending" }>("/api/certificates", { method: "POST", json: { attemptId: a.id } });
+        setData({ ...data, attempt: { ...a, certificate_status: r.status } });
+        toast({ kind: "success", title: "Certificate requested", body: "The institute will verify your result and issue the certificate." });
+      } else {
+        const no = await downloadCertificateFor(a.id, data);
+        setData({ ...data, attempt: { ...a, certificate_no: no, certificate_status: "issued" } });
+      }
     } catch (e) {
       toast({ kind: "error", title: "Certificate not available", body: (e as Error).message });
     }
     setBusy("");
   };
+  const pending = a.certificate_status === "pending";
+  const certButton = requestOnly
+    ? !a.certificate_status && eligible ? "🏅 Request certificate" : null
+    : a.certificate_no ? "🏅 Download certificate" : pending ? "🏅 Approve & download certificate" : eligible ? "🏅 Get certificate" : null;
 
   const tiles: [string, string, string?][] = [
     ["Net WPM", a.net_wpm.toFixed(1), "Gross minus uncorrected errors per minute"],
@@ -112,7 +122,7 @@ export function ResultReport({ id, staff }: { id: string; staff?: boolean }) {
         <div className="flex flex-wrap gap-2">
           <button className="btn-secondary" onClick={() => window.print()}>🖨 Print</button>
           <button className="btn-secondary" onClick={pdf} disabled={busy === "pdf"} data-testid="download-pdf">{busy === "pdf" ? "Preparing…" : "⬇ Download PDF"}</button>
-          {(eligible || a.certificate_no) && <button className="btn-primary" onClick={certificate} disabled={busy === "cert"} data-testid="certificate">{busy === "cert" ? "Preparing…" : a.certificate_no ? "🏅 Download certificate" : "🏅 Get certificate"}</button>}
+          {certButton && <button className="btn-primary" onClick={certificate} disabled={busy === "cert"} data-testid="certificate">{busy === "cert" ? "Preparing…" : certButton}</button>}
         </div>
       </div>
       <div className="card overflow-hidden">
@@ -151,7 +161,9 @@ export function ResultReport({ id, staff }: { id: string; staff?: boolean }) {
         <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 p-4 text-sm dark:border-slate-800">
           <GradeBadge grade={a.grade} />
           {a.certificate_no ? (
-            <span>Certificate <Link className="font-semibold text-brand-600 hover:underline" href={`/verify/${a.certificate_no}`}>{a.certificate_no}</Link> issued.</span>
+            <span data-testid="certificate-status">Certificate <Link className="font-semibold text-brand-600 hover:underline" href={`/verify/${a.certificate_no}`}>{a.certificate_no}</Link> issued.{requestOnly && <> {data.signupCertificateNote}</>}</span>
+          ) : pending ? (
+            <span className="text-amber-700 dark:text-amber-400" data-testid="certificate-status">{requestOnly ? `Certificate requested — waiting for the institute to issue it. ${data.signupCertificateNote}` : "The student has requested a certificate for this result."}</span>
           ) : eligible ? (
             <span className="text-emerald-700 dark:text-emerald-400">This result qualifies for a certificate.</span>
           ) : (

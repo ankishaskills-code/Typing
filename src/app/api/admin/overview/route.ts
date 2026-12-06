@@ -16,7 +16,8 @@ export const GET = route({ roles: ["admin"] }, async () => {
             (SELECT COUNT(DISTINCT student_id) FROM typing_statistics WHERE ${localDate("created_at", off)} = ${localToday(off)}) AS active_today,
             (SELECT ROUND(COALESCE(SUM(duration_ms),0)/3600000, 1) FROM typing_statistics) AS practice_hours,
             (SELECT ROUND(AVG(net_wpm), 1) FROM test_attempts WHERE created_at >= UTC_TIMESTAMP() - INTERVAL 30 DAY) AS avg_wpm_30d,
-            (SELECT COUNT(*) FROM certificates WHERE is_revoked = 0) AS certificates`,
+            (SELECT COUNT(*) FROM certificates WHERE is_revoked = 0 AND status = 'issued') AS certificates,
+            (SELECT COUNT(*) FROM certificates WHERE is_revoked = 0 AND status = 'pending') AS certificate_requests`,
   );
   const activity = await query(
     `SELECT DATE_FORMAT(${localDate("created_at", off)}, '%Y-%m-%d') AS d, COUNT(DISTINCT student_id) AS students, ROUND(SUM(duration_ms)/60000) AS minutes,
