@@ -81,6 +81,7 @@ export function publicSettings(s: AppSettings) {
     app_name: s.app_name,
     institute_name: s.institute_name,
     institute_logo: s.institute_logo,
+    institute_address: s.institute_address,
     test_durations: s.test_durations,
     allow_custom_duration: s.allow_custom_duration,
     default_layout: s.default_layout,

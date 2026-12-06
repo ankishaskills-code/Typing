@@ -7,7 +7,7 @@ import { pendingCount } from "@/lib/client/offline-queue";
 
 export interface ShellUser { id: number; name: string; username: string; role: "admin" | "teacher" | "student"; studentId: number | null; teacherId: number | null }
 export interface ShellSettings {
-  app_name: string; institute_name: string; institute_logo: string; test_durations: number[]; allow_custom_duration: boolean;
+  app_name: string; institute_name: string; institute_logo: string; institute_address: string; test_durations: number[]; allow_custom_duration: boolean;
   default_layout: string; leaderboard_enabled: boolean; sound_default: boolean; block_paste: boolean;
   certificate_min_wpm: number; certificate_min_accuracy: number; certificate_min_duration: number;
   grade_rules: { grade: string; minNetWpm: number; minAccuracy: number }[]; utc_offset: string;
