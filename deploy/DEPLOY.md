@@ -13,9 +13,7 @@ ssh root@187.55.162.92
 ```
 
 ## Step 2 — Code download karein
-Repository private hai, isliye GitHub username aur **Personal Access Token** maanga jayega
-(GitHub → Settings → Developer settings → Personal access tokens → Fine-grained → sirf `typing` repo, "Contents: Read").
-Password ki jagah token paste karein.
+Repository public hai, isliye koi username/password ya token nahi lagega.
 ```bash
 mkdir -p /var/www && cd /var/www && git clone https://github.com/ankishaskills-code/typing.git && cd typing
 ```
@@ -67,7 +65,7 @@ pm2 restart typing-tutor
 - **"A hosting control panel is installed"** — server par panel (cPanel, Plesk, Hestia, CyberPanel, aaPanel…) hai;
   site panel se jodni hogi taaki panel manual badlav na mitaye. `check.sh` ka output bhejiye, main us panel ke steps de dunga.
 - **"Port 3100 is already in use"** — doosra port do: `PORT=3200 sudo -E bash deploy/install.sh typing.ankisha.in email`
-- **SSL failed** — DNS abhi update nahi hua; 30 minute baad `certbot --nginx -d typing.ankisha.in` chalayein.
+- **SSL failed** — DNS abhi update nahi hua; 30 minute baad `certbot --nginx -d typing.ankisha.in` chalayein (Apache ho to `--apache`).
 - Koi bhi error aaye to uska screenshot / text bhejiye (password ya token kabhi mat bhejiye).
 
 ## cPanel / shared hosting
