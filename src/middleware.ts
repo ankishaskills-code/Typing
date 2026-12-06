@@ -28,6 +28,7 @@ export async function middleware(req: NextRequest) {
   const needs =
     pathname.startsWith("/admin") ? ["admin"]
     : pathname.startsWith("/teacher") ? ["teacher", "admin"]
+    : pathname.startsWith("/results/") ? ["admin", "teacher", "student"]
     : STUDENT_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/")) ? ["student"]
     : null;
   if (!needs) return NextResponse.next();
