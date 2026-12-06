@@ -1,0 +1,23 @@
+/** Achievement definitions (seeded into the achievements table). */
+export const ACHIEVEMENTS: { code: string; name: string; description: string; icon: string; criteria_type: string; criteria_value: number }[] = [
+  { code: "first_steps", name: "First Steps", description: "Finish your first typing activity", icon: "🐣", criteria_type: "sessions", criteria_value: 1 },
+  { code: "first_lesson", name: "Lesson Learner", description: "Complete your first lesson", icon: "📘", criteria_type: "lessons", criteria_value: 1 },
+  { code: "lessons_10", name: "Dedicated Student", description: "Complete 10 lessons", icon: "📚", criteria_type: "lessons", criteria_value: 10 },
+  { code: "lessons_20", name: "Course Graduate", description: "Complete 20 lessons", icon: "🎓", criteria_type: "lessons", criteria_value: 20 },
+  { code: "first_test", name: "Test Taker", description: "Complete your first typing test", icon: "📝", criteria_type: "tests", criteria_value: 1 },
+  { code: "tests_25", name: "Exam Ready", description: "Complete 25 typing tests", icon: "🏅", criteria_type: "tests", criteria_value: 25 },
+  { code: "speed_20", name: "Getting Quick", description: "Reach 20 net WPM in a test", icon: "⚡", criteria_type: "best_wpm", criteria_value: 20 },
+  { code: "speed_40", name: "Speedster", description: "Reach 40 net WPM in a test", icon: "🚀", criteria_type: "best_wpm", criteria_value: 40 },
+  { code: "speed_60", name: "Blazing Fingers", description: "Reach 60 net WPM in a test", icon: "🔥", criteria_type: "best_wpm", criteria_value: 60 },
+  { code: "speed_80", name: "Typing Master", description: "Reach 80 net WPM in a test", icon: "🏎️", criteria_type: "best_wpm", criteria_value: 80 },
+  { code: "accuracy_98", name: "Sharpshooter", description: "Score 98% accuracy in a test of at least 1 minute", icon: "🎯", criteria_type: "test_accuracy", criteria_value: 98 },
+  { code: "perfect_100", name: "Flawless", description: "100% accuracy over at least 100 keystrokes", icon: "💯", criteria_type: "perfect", criteria_value: 100 },
+  { code: "practice_60", name: "One Hour Club", description: "Practise for a total of 60 minutes", icon: "⏱️", criteria_type: "minutes", criteria_value: 60 },
+  { code: "practice_600", name: "Ten Hour Hero", description: "Practise for a total of 10 hours", icon: "🕰️", criteria_type: "minutes", criteria_value: 600 },
+  { code: "streak_3", name: "On a Roll", description: "Practise 3 days in a row", icon: "📅", criteria_type: "streak", criteria_value: 3 },
+  { code: "streak_7", name: "Week Warrior", description: "Practise 7 days in a row", icon: "🗓️", criteria_type: "streak", criteria_value: 7 },
+  { code: "streak_30", name: "Unstoppable", description: "Practise 30 days in a row", icon: "🏆", criteria_type: "streak", criteria_value: 30 },
+  { code: "gamer_10", name: "Game On", description: "Play 10 typing games", icon: "🎮", criteria_type: "games", criteria_value: 10 },
+  { code: "daily_7", name: "Daily Champion", description: "Play the Daily Challenge on 7 different days", icon: "🌞", criteria_type: "daily", criteria_value: 7 },
+  { code: "hindi_starter", name: "हिंदी Typist", description: "Finish an activity using a Hindi layout", icon: "🇮🇳", criteria_type: "hindi", criteria_value: 1 },
+];

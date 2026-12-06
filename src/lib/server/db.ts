@@ -6,7 +6,7 @@ declare global {
 }
 
 function createPool(): Pool {
-  return mysql.createPool({
+  const p = mysql.createPool({
     host: process.env.DB_HOST ?? "127.0.0.1",
     port: Number(process.env.DB_PORT ?? 3306),
     user: process.env.DB_USER,
@@ -19,6 +19,9 @@ function createPool(): Pool {
     dateStrings: false,
     timezone: "Z",
   });
+  // store and compare all timestamps in UTC
+  (p as unknown as { pool: { on: (ev: string, cb: (c: { query: (s: string) => void }) => void) => void } }).pool.on("connection", (c) => c.query("SET time_zone = '+00:00'"));
+  return p;
 }
 
 export function pool(): Pool {

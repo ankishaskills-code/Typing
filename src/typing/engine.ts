@@ -91,7 +91,7 @@ export class TypingEngine {
 
   private statKey(token: string): string {
     // merge letter case so "a" and "A" are one physical key in English
-    return this.target.charLevel && /^[A-Za-z]$/.test(token) ? token.toLowerCase() : token;
+    return this.target.layout.startsWith("en-") && /^[A-Za-z]$/.test(token) ? token.toLowerCase() : token;
   }
 
   input(token: string, now: number): InputResult {
