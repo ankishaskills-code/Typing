@@ -165,7 +165,7 @@ export function QueueGame({ mode, layout }: { mode: Mode; layout: LayoutCode }) 
   const nextTok = cur ? (typer.pos < cur.keys.length ? cur.keys[typer.pos] : " ") : null;
   const isHi = getLayout(layout).language === "hi";
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4 [@media(max-height:820px)]:space-y-3">
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Chip label="Score" value={score.toLocaleString()} />
         {mode !== "accuracy" && <Chip label="Time" value={`${Math.ceil(timeLeft)}s`} tone={timeLeft < 6 && started ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200" : undefined} />}
@@ -174,7 +174,7 @@ export function QueueGame({ mode, layout }: { mode: Mode; layout: LayoutCode }) 
         <Chip label="Streak" value={streak} />
         <Chip label="Words" value={rec.current.words.length} />
       </div>
-      <div className="card relative flex min-h-56 flex-col items-center justify-center gap-6 p-8" data-testid="game-board">
+      <div className="card relative flex min-h-56 flex-col items-center justify-center gap-6 p-8 [@media(max-height:820px)]:min-h-44 [@media(max-height:820px)]:gap-3 [@media(max-height:820px)]:p-5" data-testid="game-board">
         {bonus && <span key={bonus.id} className="absolute top-6 right-8 animate-[pop_0.6s_ease-out] text-lg font-bold text-emerald-600">{bonus.text}</span>}
         {!started && <div className="muted text-sm">Start typing the word below — the clock starts with your first key.</div>}
         {cur && <WordView word={cur} pos={typer.pos} layout={layout} big />}

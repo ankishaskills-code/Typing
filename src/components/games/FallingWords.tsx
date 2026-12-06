@@ -151,13 +151,13 @@ export function FallingWords({ layout }: { layout: LayoutCode }) {
   const nextTok = lockedWord ? (typer.pos < lockedWord.keys.length ? lockedWord.keys[typer.pos] : " ") : null;
   return (
     <div className="mx-auto max-w-5xl space-y-3">
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <Chip label="Score" value={score.toLocaleString()} />
         <Chip label="Lives" value={<span aria-label={`${lives} lives`}>{"❤️".repeat(lives)}{"🤍".repeat(Math.max(0, 3 - lives))}</span>} />
         <Chip label="Level" value={level} />
         <Chip label="Cleared" value={rec.current.words.length} />
       </div>
-      <div className="relative h-[46vh] min-h-72 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-sky-50 to-indigo-100 dark:border-slate-800 dark:from-slate-900 dark:to-indigo-950" data-testid="game-board">
+      <div className="relative h-[46vh] min-h-72 overflow-hidden [@media(max-height:820px)]:h-[38vh] [@media(max-height:820px)]:min-h-56 rounded-2xl border border-slate-200 bg-gradient-to-b from-sky-50 to-indigo-100 dark:border-slate-800 dark:from-slate-900 dark:to-indigo-950" data-testid="game-board">
         {words.current.map((f) => (
           <div
             key={f.id}

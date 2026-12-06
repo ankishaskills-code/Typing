@@ -11,6 +11,7 @@ import { ENGLISH_SENTENCES, HINDI_SENTENCES, rng, shuffle } from "@/typing/conte
 import type { TypingEngine } from "@/typing/engine";
 import { getLayout, type LayoutCode } from "@/typing/layouts";
 import { Chip, GameIntro } from "./common";
+import { useInlineGameControls } from "./GameBar";
 
 function useSaveGame() {
   const toast = useToast();
@@ -54,6 +55,7 @@ export function TypingRace({ layout }: { layout: LayoutCode }) {
   const engine = useRef<TypingEngine | null>(null);
   const save = useSaveGame();
   const keysLen = useRef(1);
+  const controls = useInlineGameControls(phase === "play");
 
   const start = useCallback(() => {
     setText(shuffle(sentences(layout)).slice(0, 3).join(" "));
@@ -150,13 +152,15 @@ export function TypingRace({ layout }: { layout: LayoutCode }) {
       onFinish={onFinish}
       onProgress={onProgress}
       keyboardVariant="compact"
+      headerControls={controls}
+      hideKeyStrip
       title={
-        <div className="space-y-1 rounded-2xl bg-slate-800 p-2" data-testid="race-track">
+        <div className="space-y-1 rounded-2xl bg-slate-800 p-1.5" data-testid="race-track">
           {lanes.map((l) => (
-            <div key={l.name} className="relative h-7 rounded-lg bg-slate-700">
+            <div key={l.name} className="relative h-6 rounded-md bg-slate-700">
               <div className="absolute inset-y-0 right-3 w-1.5 bg-[repeating-linear-gradient(0deg,#fff_0_6px,#111_6px_12px)]" />
               <span className="absolute top-1/2 left-2 -translate-y-1/2 text-xs font-semibold text-slate-300">{l.name}{"wpm" in l ? ` · ${l.wpm}` : ""}</span>
-              <span className={`absolute top-1/2 -translate-y-1/2 text-xl transition-[left] duration-100 ${l.me ? "drop-shadow-[0_0_6px_#facc15]" : ""}`} style={{ left: `calc(${Math.min(1, l.progress)} * (100% - 150px) + 100px)` }}>{l.car}</span>
+              <span className={`absolute top-1/2 -translate-y-1/2 text-lg transition-[left] duration-100 ${l.me ? "drop-shadow-[0_0_6px_#facc15]" : ""}`} style={{ left: `calc(${Math.min(1, l.progress)} * (100% - 150px) + 100px)` }}>{l.car}</span>
             </div>
           ))}
         </div>
@@ -176,6 +180,7 @@ export function DailyChallenge({ layout }: { layout: LayoutCode }) {
   const [result, setResult] = useState<{ r: SessionFinish; score: number } | null>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
   const save = useSaveGame();
+  const controls = useInlineGameControls(phase === "play");
   const load = useCallback(() => api<Summary>("/api/games/summary").then(setSummary), []);
   useEffect(() => { void load(); }, [load]);
 
@@ -238,5 +243,5 @@ export function DailyChallenge({ layout }: { layout: LayoutCode }) {
       </div>
     );
   }
-  return <TypingSession key={run} text={text} layout={layout} onFinish={onFinish} title={<h1 className="text-lg font-bold">📅 Daily Challenge · {summary.today}</h1>} />;
+  return <TypingSession key={run} text={text} layout={layout} onFinish={onFinish} headerControls={controls} title={<h1 className="text-lg font-bold">📅 Daily Challenge · {summary.today}</h1>} />;
 }

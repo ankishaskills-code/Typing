@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { VirtualKeyboard } from "@/components/typing/VirtualKeyboard";
+import { rowsFor, VirtualKeyboard } from "@/components/typing/VirtualKeyboard";
 import { useToast } from "@/components/ui/Toast";
 import { useKeyboardState } from "@/hooks/useKeyboardState";
 import { GameRecorder, type GameName, type GameWord } from "@/lib/client/game";
@@ -24,7 +24,25 @@ export function GameKeyboard({ layout, nextToken, flash }: { layout: LayoutCode;
   const kb = useKeyboardState(true);
   const k = nextToken !== null ? keyForToken(layout, nextToken) : null;
   const targets = k ? [k.code, ...(k.shift ? [recommendedShift(k.code)] : [])] : [];
-  return <VirtualKeyboard layout={layout} pressed={kb.pressed} targets={targets} flash={flash} variant="compact" capsLock={kb.capsLock} numLock={kb.numLock} />;
+  // fit the keyboard into the height left below the game so it stays on screen on laptops
+  const box = useRef<HTMLDivElement>(null);
+  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    const measure = () => {
+      if (!box.current) return;
+      const top = box.current.getBoundingClientRect().top + window.scrollY;
+      const h = Math.max(28 * rowsFor("compact"), Math.round(window.innerHeight - top - 12));
+      setMaxHeight((cur) => (cur !== undefined && Math.abs(cur - h) < 8 ? cur : h));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  return (
+    <div ref={box}>
+      <VirtualKeyboard layout={layout} pressed={kb.pressed} targets={targets} flash={flash} variant="compact" capsLock={kb.capsLock} numLock={kb.numLock} maxHeight={maxHeight} />
+    </div>
+  );
 }
 
 /** Shows a word with the part already typed. */

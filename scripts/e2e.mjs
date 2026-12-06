@@ -419,7 +419,7 @@ try {
     {
       // short laptop screens: the whole on-screen keyboard must be visible without scrolling
       const { ctx, page } = await login(STUDENT, { width: 1483, height: 710 });
-      for (const url of ["/games/race?layout=hi-inscript", "/practice"]) {
+      for (const url of ["/games/race?layout=hi-inscript", "/games/word-challenge?layout=hi-inscript", "/games/falling-words?layout=en-qwerty", "/practice"]) {
         await page.goto(`${BASE}${url}`);
         const st = await page.$("[data-testid=game-start], [data-testid=start-practice]");
         if (st) await st.click();

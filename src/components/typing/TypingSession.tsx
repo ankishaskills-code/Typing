@@ -32,6 +32,10 @@ export interface TypingSessionProps {
   onRestart?: () => void;
   onProgress?: (engine: TypingEngine, stats: FullStats) => void;
   title?: React.ReactNode;
+  /** Extra controls shown in the header row (replaces the layout name badge). */
+  headerControls?: React.ReactNode;
+  /** Hide the "keys for" strip (Hindi) to save height, e.g. in games. */
+  hideKeyStrip?: boolean;
   keyboardVariant?: KeyboardVariant;
   allowFinishEarly?: boolean;
   hideKeyboard?: boolean;
@@ -349,7 +353,7 @@ export function TypingSession(props: TypingSessionProps) {
     <div ref={container} className={`flex flex-col gap-3 ${fullscreen ? "overflow-y-auto bg-slate-50 p-6 dark:bg-slate-950" : ""}`} data-testid="typing-session">
       <div className="no-print flex flex-wrap items-center gap-2">
         <div className="min-w-0 flex-1">{props.title}</div>
-        <span className="badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{def.name}</span>
+        {props.headerControls ?? <span className="badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{def.name}</span>}
         {kb.capsLock && <span className="badge bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Caps Lock ON</span>}
         {engine.started && !engine.finished && (engine.isPaused ? <button className="btn-primary btn-sm" onClick={resume}>▶ Resume</button> : <button className="btn-secondary btn-sm" onClick={pause}>⏸ Pause</button>)}
         <button className="btn-secondary btn-sm" onClick={restart} title="Start again">↺ Restart</button>
@@ -376,7 +380,7 @@ export function TypingSession(props: TypingSessionProps) {
       </div>
 
       <div className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <KeyStrip engine={engine} />
+        {!props.hideKeyStrip && <KeyStrip engine={engine} />}
         {expected !== null && !engine.finished && (
           <span className="muted">
             Next key: <kbd className="rounded-md border border-slate-300 bg-white px-2 py-0.5 font-semibold dark:border-slate-600 dark:bg-slate-800"><span className={def.language === "hi" && def.inputMethod !== "phonetic" ? "font-mangal" : ""}>{expectedLabel}</span></kbd> {caption && <>· <span className="font-medium text-slate-700 dark:text-slate-200">{caption}</span></>}
