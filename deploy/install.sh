@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time installer for an Ubuntu/Debian VPS (run as root from inside the cloned repository):
 #   sudo bash deploy/install.sh typing.ankisha.in you@example.com
-# Installs Node.js 20, MariaDB, Nginx, PM2 and a free Let's Encrypt certificate, creates the database,
+# Installs what is missing (Node.js 20, PM2, certbot; MariaDB and Nginx only if no database/web server exists), creates the database,
 # writes .env with random secrets, builds the app and keeps it running on 127.0.0.1:$PORT.
 # Other sites on the server are left alone: it only adds its own Nginx site file and PM2 process.
 set -euo pipefail
@@ -35,15 +35,21 @@ fi
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-PKGS=(curl git ca-certificates openssl certbot)
-if [ "$WEB" = nginx ]; then PKGS+=(nginx python3-certbot-nginx); else PKGS+=(python3-certbot-apache); fi
+PKGS=(curl git ca-certificates openssl)
+# don't reinstall/upgrade a web server or certbot that is already there (other sites depend on them)
+[ "$WEB" = nginx ] && ! command -v nginx >/dev/null && PKGS+=(nginx)
+if ! command -v certbot >/dev/null; then
+  PKGS+=(certbot "python3-certbot-$WEB")
+elif ! certbot plugins 2>/dev/null | grep -q "^\* $WEB"; then
+  PKGS+=("python3-certbot-$WEB")
+fi
 if command -v mysqld >/dev/null || command -v mariadbd >/dev/null || systemctl list-unit-files 2>/dev/null | grep -qE '^(mysql|mariadb)\.service'; then
   say "Existing MySQL/MariaDB found — using it (not installing another one)"
 else
   PKGS+=(mariadb-server)
 fi
 say "Installing packages: ${PKGS[*]}"
-apt-get install -y "${PKGS[@]}"
+apt-get install -y -o Dpkg::Options::=--force-confold "${PKGS[@]}"
 systemctl enable --now mariadb 2>/dev/null || systemctl enable --now mysql 2>/dev/null || true
 [ "$WEB" = nginx ] && systemctl enable --now nginx
 
@@ -82,12 +88,16 @@ ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
 GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
 FLUSH PRIVILEGES;
 SQL
+  # connect over the local socket: MySQL 8 accounts (caching_sha2_password) need a secure transport
+  DB_SOCKET=$("${MYSQL[@]}" -N -e "SELECT @@socket" 2>/dev/null)
+  [ -S "$DB_SOCKET" ] || DB_SOCKET=""
   umask 077
   cat > .env <<ENV
 NODE_ENV=production
 PORT=$PORT
 DB_HOST=127.0.0.1
 DB_PORT=3306
+${DB_SOCKET:+DB_SOCKET=$DB_SOCKET}
 DB_USER=$DB_USER
 DB_PASSWORD=$DB_PASS
 DB_NAME=$DB_NAME
@@ -112,14 +122,15 @@ PORT="$PORT" pm2 start npm --name "$APP_NAME" --cwd "$APP_DIR" -- run start:prod
 pm2 save
 pm2 startup systemd -u root --hp /root >/dev/null || true
 
-if [ -e "/etc/nginx/sites-enabled/$DOMAIN" ] || [ -e "/etc/apache2/sites-enabled/$DOMAIN.conf" ]; then
+if [ -e "/etc/nginx/sites-enabled/$DOMAIN.conf" ] || [ -e "/etc/apache2/sites-enabled/$DOMAIN.conf" ]; then
   say "Web server config for $DOMAIN already exists — rewriting only that file"
 fi
 if [ "$WEB" = nginx ]; then
   say "Configuring Nginx for $DOMAIN (own file, other sites untouched)"
-  sed -e "s/__DOMAIN__/$DOMAIN/g" -e "s/__PORT__/$PORT/g" "$APP_DIR/deploy/nginx.conf" > "/etc/nginx/sites-available/$DOMAIN"
-  ln -sf "/etc/nginx/sites-available/$DOMAIN" "/etc/nginx/sites-enabled/$DOMAIN"
-  nginx -t || { rm -f "/etc/nginx/sites-enabled/$DOMAIN"; die "Nginx config test failed — new site removed, other sites unchanged."; }
+  NGX="$DOMAIN.conf"
+  sed -e "s/__DOMAIN__/$DOMAIN/g" -e "s/__PORT__/$PORT/g" "$APP_DIR/deploy/nginx.conf" > "/etc/nginx/sites-available/$NGX"
+  ln -sf "/etc/nginx/sites-available/$NGX" "/etc/nginx/sites-enabled/$NGX"
+  nginx -t || { rm -f "/etc/nginx/sites-enabled/$NGX"; die "Nginx config test failed — new site removed, other sites unchanged."; }
   systemctl reload nginx
 else
   say "Configuring Apache for $DOMAIN (own file, other sites untouched)"

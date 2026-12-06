@@ -12,7 +12,7 @@ in httpOnly cookies, bcrypt password hashing, Zod validation on every request, R
 
 ## 1. Setup
 
-Requirements: Node.js 20+ and MySQL 8+ or MariaDB 10.6+.
+Requirements: Node.js 20+ and MySQL 8+ or MariaDB 10.6+. With MySQL 8 accounts using the default `caching_sha2_password`, set `DB_SOCKET` (for example `/var/run/mysqld/mysqld.sock`) so the app connects over the local socket.
 
 ```bash
 npm install

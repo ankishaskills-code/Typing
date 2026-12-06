@@ -26,8 +26,11 @@ function validateHindi(text: string, layout: string, where: string) {
 
 async function main() {
   const db = await mysql.createConnection({
-    host: process.env.DB_HOST ?? "127.0.0.1",
-    port: Number(process.env.DB_PORT ?? 3306),
+    // DB_SOCKET (e.g. /var/run/mysqld/mysqld.sock) is preferred when set: MySQL 8 accounts using
+    // caching_sha2_password need a secure transport, and a local socket counts as one.
+    ...(process.env.DB_SOCKET
+      ? { socketPath: process.env.DB_SOCKET }
+      : { host: process.env.DB_HOST ?? "127.0.0.1", port: Number(process.env.DB_PORT ?? 3306) }),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
