@@ -20,7 +20,12 @@ const home = (role: string) => (role === "admin" ? "/admin" : role === "teacher"
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const role = await roleFromCookie(req);
-  const redirect = (to: string) => NextResponse.redirect(new URL(to, req.url));
+  // Behind a reverse proxy req.url carries the internal address (localhost:PORT), so build redirects
+  // from the host and scheme the browser used, as forwarded by Nginx/Apache.
+  const first = (v: string | null) => v?.split(",")[0].trim() || null;
+  const host = first(req.headers.get("x-forwarded-host")) ?? first(req.headers.get("host")) ?? req.nextUrl.host;
+  const proto = first(req.headers.get("x-forwarded-proto")) ?? req.nextUrl.protocol.replace(":", "");
+  const redirect = (to: string) => NextResponse.redirect(new URL(to, `${proto === "https" ? "https" : "http"}://${host}`));
 
   if (pathname === "/") return redirect(role ? home(role) : "/login");
   if (pathname === "/login") return role ? redirect(home(role)) : NextResponse.next();
