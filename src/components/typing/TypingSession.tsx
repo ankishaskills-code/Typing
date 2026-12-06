@@ -7,7 +7,7 @@ import type { FullStats } from "@/typing/metrics";
 import { playKey } from "@/lib/client/sound";
 import { krutiDevAvailable } from "@/lib/client/fonts";
 import { useKeyboardState } from "@/hooks/useKeyboardState";
-import { VirtualKeyboard, type KeyboardVariant } from "./VirtualKeyboard";
+import { rowsFor, VirtualKeyboard, type KeyboardVariant } from "./VirtualKeyboard";
 import { FingerLegend, HandGuide } from "./HandGuide";
 import { KeyStrip, TypingArea } from "./TypingArea";
 import { StatsBar } from "./StatsBar";
@@ -88,6 +88,41 @@ export function TypingSession(props: TypingSessionProps) {
   const fingerWarnings = useRef(0);
   const finishedRef = useRef(false);
   const container = useRef<HTMLDivElement>(null);
+  const textBox = useRef<HTMLDivElement>(null);
+  const kbBox = useRef<HTMLDivElement>(null);
+  // Fit the on-screen keyboard into the window so it is visible while typing (laptops are short).
+  // If it cannot fit below everything else at a usable size, it is sized to fit with the passage
+  // scrolled to the top, and the page scrolls there when typing starts.
+  const [kbFit, setKbFit] = useState<{ maxHeight: number; scroll: boolean } | null>(null);
+  useEffect(() => {
+    const HEADER = 64;
+    const PAD = 36; // keyboard card padding and border
+    const measure = () => {
+      const kb = kbBox.current;
+      const text = textBox.current;
+      if (!kb || !text || fullscreen) return setKbFit(null);
+      const kbTop = kb.getBoundingClientRect().top + window.scrollY;
+      const textTop = text.getBoundingClientRect().top + window.scrollY;
+      const below = window.innerHeight - kbTop - PAD;
+      // stay put while keys can still be at least 28 px; scroll only on very short windows
+      const next = below >= 28 * rowsFor(variant) ? { maxHeight: below, scroll: false } : { maxHeight: Math.max(150, window.innerHeight - HEADER - (kbTop - textTop) - PAD), scroll: true };
+      setKbFit((cur) => (cur && Math.abs(cur.maxHeight - next.maxHeight) < 8 && cur.scroll === next.scroll ? cur : next));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const ro = new ResizeObserver(measure);
+    if (container.current) ro.observe(container.current);
+    return () => {
+      window.removeEventListener("resize", measure);
+      ro.disconnect();
+    };
+  }, [fullscreen, showKb, variant]);
+  const scrolledFor = useRef(false);
+  useEffect(() => {
+    if (!engineRef.current.started || scrolledFor.current || !kbFit?.scroll || !textBox.current) return;
+    scrolledFor.current = true;
+    window.scrollTo({ top: textBox.current.getBoundingClientRect().top + window.scrollY - 64, behavior: "smooth" });
+  });
   const kb = useKeyboardState(true);
   const pressedRef = useRef(kb.pressed);
   pressedRef.current = kb.pressed;
@@ -324,7 +359,7 @@ export function TypingSession(props: TypingSessionProps) {
 
       <StatsBar stats={stats} remainingMs={remaining} />
 
-      <div className="relative">
+      <div className="relative" ref={textBox}>
         <TypingArea engine={engine} version={version} large={fullscreen} />
         {!engine.started && !engine.finished && (
           <div className="pointer-events-none absolute inset-x-0 -bottom-3 flex justify-center">
@@ -340,9 +375,8 @@ export function TypingSession(props: TypingSessionProps) {
         )}
       </div>
 
-      <KeyStrip engine={engine} />
-
-      <div className="flex min-h-6 flex-wrap items-center gap-3 text-sm">
+      <div className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <KeyStrip engine={engine} />
         {expected !== null && !engine.finished && (
           <span className="muted">
             Next key: <kbd className="rounded-md border border-slate-300 bg-white px-2 py-0.5 font-semibold dark:border-slate-600 dark:bg-slate-800"><span className={def.language === "hi" && def.inputMethod !== "phonetic" ? "font-mangal" : ""}>{expectedLabel}</span></kbd> {caption && <>· <span className="font-medium text-slate-700 dark:text-slate-200">{caption}</span></>}
@@ -353,11 +387,11 @@ export function TypingSession(props: TypingSessionProps) {
       </div>
 
       {showKb && (
-        <div className="no-print card grid gap-4 p-4 lg:grid-cols-[1fr_260px]">
-          <VirtualKeyboard layout={layout} pressed={kb.pressed} targets={targetCodes} flash={flash} variant={variant} capsLock={kb.capsLock} numLock={kb.numLock} />
-          <div className="flex flex-col items-center justify-center gap-2">
+        <div ref={kbBox} className="no-print card grid items-center gap-4 p-4 lg:grid-cols-[1fr_240px]">
+          <VirtualKeyboard layout={layout} pressed={kb.pressed} targets={targetCodes} flash={flash} variant={variant} capsLock={kb.capsLock} numLock={kb.numLock} maxHeight={kbFit?.maxHeight} />
+          <div className="flex flex-col items-center justify-center gap-2" style={kbFit ? { maxHeight: Math.max(kbFit.maxHeight, 120) } : undefined}>
             <HandGuide fingers={fingers} caption={caption || "Fingers rest on the home row"} />
-            <FingerLegend />
+            {(!kbFit || kbFit.maxHeight >= 230) && <FingerLegend />}
           </div>
         </div>
       )}

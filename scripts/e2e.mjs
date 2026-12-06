@@ -416,6 +416,20 @@ try {
   /* ---------------------------------------------------------------- responsive */
   if (run("responsive")) {
     console.log("Responsive layout");
+    {
+      // short laptop screens: the whole on-screen keyboard must be visible without scrolling
+      const { ctx, page } = await login(STUDENT, { width: 1483, height: 710 });
+      for (const url of ["/games/race?layout=hi-inscript", "/practice"]) {
+        await page.goto(`${BASE}${url}`);
+        const st = await page.$("[data-testid=game-start], [data-testid=start-practice]");
+        if (st) await st.click();
+        await page.waitForSelector("[style*='--u']");
+        await page.waitForTimeout(600);
+        const bottom = await page.$eval("[style*='--u']", (e) => Math.round(e.getBoundingClientRect().bottom));
+        check(`laptop 1483×710 ${url}: keyboard fully on screen`, bottom <= 710, `bottom ${bottom}px`);
+      }
+      await ctx.close();
+    }
     for (const [name, vp] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 820, height: 1180 }]]) {
       const { ctx, page } = await login(STUDENT, vp);
       for (const p of ["/dashboard", "/practice", "/lessons", "/tests"]) {

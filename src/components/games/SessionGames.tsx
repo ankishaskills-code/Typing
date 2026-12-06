@@ -151,12 +151,12 @@ export function TypingRace({ layout }: { layout: LayoutCode }) {
       onProgress={onProgress}
       keyboardVariant="compact"
       title={
-        <div className="space-y-1.5 rounded-2xl bg-slate-800 p-3" data-testid="race-track">
+        <div className="space-y-1 rounded-2xl bg-slate-800 p-2" data-testid="race-track">
           {lanes.map((l) => (
-            <div key={l.name} className="relative h-9 rounded-lg bg-slate-700">
+            <div key={l.name} className="relative h-7 rounded-lg bg-slate-700">
               <div className="absolute inset-y-0 right-3 w-1.5 bg-[repeating-linear-gradient(0deg,#fff_0_6px,#111_6px_12px)]" />
               <span className="absolute top-1/2 left-2 -translate-y-1/2 text-xs font-semibold text-slate-300">{l.name}{"wpm" in l ? ` · ${l.wpm}` : ""}</span>
-              <span className={`absolute top-1/2 -translate-y-1/2 text-2xl transition-[left] duration-100 ${l.me ? "drop-shadow-[0_0_6px_#facc15]" : ""}`} style={{ left: `calc(${Math.min(1, l.progress) * 88}% + 4%)` }}>{l.car}</span>
+              <span className={`absolute top-1/2 -translate-y-1/2 text-xl transition-[left] duration-100 ${l.me ? "drop-shadow-[0_0_6px_#facc15]" : ""}`} style={{ left: `calc(${Math.min(1, l.progress)} * (100% - 150px) + 100px)` }}>{l.car}</span>
             </div>
           ))}
         </div>

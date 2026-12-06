@@ -84,7 +84,7 @@ export function AppShell(props: { user: ShellUser; settings: ShellSettings; stud
   const languageSelect = (testId: string) =>
     user.role === "student" && props.student ? (
       <select
-                className="input h-8 w-auto max-w-[11rem] py-0 pr-7 text-xs font-semibold sm:max-w-[15rem] sm:text-sm"
+                className="input h-8 w-auto max-w-[11rem] py-0 pr-7 text-xs font-semibold sm:text-sm 2xl:max-w-[15rem]"
                 value={props.student.preferred_layout}
                 onChange={(e) => changeLanguage(e.target.value)}
                 disabled={langBusy}

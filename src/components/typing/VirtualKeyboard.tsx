@@ -12,6 +12,8 @@ export interface VirtualKeyboardProps {
   flash?: { code: string; kind: "ok" | "error"; id: number } | null;
   fingerColors?: boolean;
   variant?: KeyboardVariant;
+  /** Largest height in px the keyboard may take (it shrinks its keys to fit). */
+  maxHeight?: number;
   capsLock?: boolean;
   numLock?: boolean;
   heat?: Record<string, { value: number; title: string }>; // 0..1 error intensity
@@ -35,6 +37,9 @@ function heatColor(v: number) {
   return `hsl(${h} 75% 45%)`;
 }
 
+/** Keyboard height in key units. */
+export const rowsFor = (variant: KeyboardVariant) => 5 + MAIN_Y - (variant === "compact" ? MAIN_Y : 0);
+
 export const VirtualKeyboard = memo(function VirtualKeyboard(p: VirtualKeyboardProps) {
   const variant = p.variant ?? "full";
   const wrap = useRef<HTMLDivElement>(null);
@@ -48,14 +53,16 @@ export const VirtualKeyboard = memo(function VirtualKeyboard(p: VirtualKeyboardP
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setU(Math.min(p.maxUnit ?? 62, Math.max(18, e.contentRect.width / WIDTH[variant]))));
+    // key size follows the available width, and the available height when the caller limits it
+    const byHeight = p.maxHeight ? p.maxHeight / rowsFor(variant) : Infinity;
+    const ro = new ResizeObserver(([e]) => setU(Math.min(p.maxUnit ?? 62, byHeight, Math.max(18, e.contentRect.width / WIDTH[variant]))));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [variant, p.maxUnit]);
+  }, [variant, p.maxUnit, p.maxHeight]);
 
   const keys = PHYSICAL_KEYS.filter((k) => visible(k, variant));
   const yOffset = variant === "compact" ? MAIN_Y : 0;
-  const height = 5 + MAIN_Y - yOffset;
+  const height = rowsFor(variant);
   const gap = Math.max(2, u * 0.07);
 
   return (

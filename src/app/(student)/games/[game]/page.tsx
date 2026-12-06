@@ -34,10 +34,10 @@ function Game({ game }: { game: string }) {
     default: notFound();
   }
   return (
-    <div className="space-y-4">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/games" className="btn-ghost btn-sm">← All games</Link>
-        <div className="w-72 max-w-full"><label className="label" htmlFor="game-layout">Language / keyboard</label><LayoutSelect id="game-layout" value={layout} onChange={change} /></div>
+        <label className="flex items-center gap-2 text-sm font-medium" htmlFor="game-layout">Language <span className="w-64 max-w-[60vw]"><LayoutSelect id="game-layout" value={layout} onChange={change} /></span></label>
       </div>
       {view}
     </div>
