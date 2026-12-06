@@ -66,6 +66,34 @@ export function AppShell(props: { user: ShellUser; settings: ShellSettings; stud
     router.push("/login");
     router.refresh();
   };
+  const [langBusy, setLangBusy] = useState(false);
+  // students switch their typing language from any page; it is saved as their preferred layout
+  const changeLanguage = async (code: string) => {
+    setLangBusy(true);
+    try {
+      const r = await fetch("/api/me/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preferred_layout: code }) });
+      if (!r.ok) throw new Error();
+      localStorage.setItem("tt-game-layout", code);
+      window.location.reload();
+    } catch {
+      setLangBusy(false);
+    }
+  };
+  const languageSelect = (testId: string) =>
+    user.role === "student" && props.student ? (
+      <select
+                className="input h-8 w-auto max-w-[11rem] py-0 pr-7 text-xs font-semibold sm:max-w-[15rem] sm:text-sm"
+                value={props.student.preferred_layout}
+                onChange={(e) => changeLanguage(e.target.value)}
+                disabled={langBusy}
+                aria-label="Typing language"
+                title="Typing language / keyboard"
+                data-testid={testId}
+              >
+                {props.layouts.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+              </select>
+    ) : null;
+  const langSelect = languageSelect("header-language");
   const nav = NAV[user.role];
   const active = (href: string) => (href === "/admin" || href === "/teacher" ? pathname === href : pathname === href || pathname.startsWith(href + "/"));
   const items = nav.map(([href, label]) => (
@@ -90,6 +118,7 @@ export function AppShell(props: { user: ShellUser; settings: ShellSettings; stud
           </Link>
           <nav className="ml-2 hidden flex-1 items-center gap-1 overflow-x-auto lg:flex" aria-label="Main">{items}</nav>
           <div className="ml-auto flex items-center gap-1">
+            {langSelect && <div className="hidden sm:block">{langSelect}</div>}
             {pending > 0 && <span className="badge bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" title="Results saved offline will sync automatically">{pending} unsynced</span>}
             <button className="btn-ghost btn-sm" onClick={toggleSound} title={sound ? "Key sounds on" : "Key sounds off"} aria-label="Toggle key sounds">{sound ? "🔊" : "🔇"}</button>
             <button className="btn-ghost btn-sm" onClick={toggleTheme} title="Toggle dark mode" aria-label="Toggle dark mode">{dark ? "☀️" : "🌙"}</button>
@@ -101,7 +130,7 @@ export function AppShell(props: { user: ShellUser; settings: ShellSettings; stud
             <button className="btn-ghost btn-sm lg:hidden" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>☰</button>
           </div>
         </div>
-        {menu && <nav className="flex flex-wrap gap-1 border-t border-slate-200 px-4 py-2 lg:hidden dark:border-slate-800">{items}{user.role !== "admin" && <Link href={user.role === "student" ? "/profile" : "/teacher/profile"} className="rounded-lg px-3 py-1.5 text-sm">Profile</Link>}</nav>}
+        {menu && <nav className="flex flex-wrap gap-1 border-t border-slate-200 px-4 py-2 lg:hidden dark:border-slate-800">{user.role === "student" && <div className="w-full pb-1 sm:hidden">{languageSelect("menu-language")}</div>}{items}{user.role !== "admin" && <Link href={user.role === "student" ? "/profile" : "/teacher/profile"} className="rounded-lg px-3 py-1.5 text-sm">Profile</Link>}</nav>}
       </header>
       <main className="mx-auto max-w-[1500px] px-4 py-6">{props.children}</main>
     </AppCtx.Provider>

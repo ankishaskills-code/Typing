@@ -261,6 +261,10 @@ try {
     check("sign-up creates the account and opens the dashboard", page.url().endsWith("/dashboard"));
     await page.goto(`${BASE}/signup`);
     check("signed-in user is sent away from /signup", page.url().endsWith("/dashboard"), page.url());
+    await Promise.all([page.waitForEvent("load"), page.selectOption("[data-testid=header-language]", "hi-krutidev")]);
+    await page.goto(`${BASE}/practice`);
+    check("language can be changed after sign-up from the header (saved)", (await page.inputValue("[data-testid=header-language]")) === "hi-krutidev" && (await page.inputValue("#layout")) === "hi-krutidev");
+    await Promise.all([page.waitForEvent("load"), page.selectOption("[data-testid=header-language]", "en-qwerty")]);
     const dup = await api(page, "/api/auth/signup", { method: "POST", body: { name: "Dup", username: `self_${stamp}`, password: "SelfLearn123" } });
     check("duplicate username is rejected", dup.status === 409, String(dup.status));
     const bot = await api(page, "/api/auth/signup", { method: "POST", body: { name: "Bot", username: `bot_${stamp}`, password: "SelfLearn123", website: "http://spam" } });

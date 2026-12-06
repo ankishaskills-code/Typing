@@ -91,6 +91,7 @@ export default function SignupPage() {
                 <select id="su-layout" className="input" value={f.preferred_layout} onChange={set("preferred_layout")}>
                   {LAYOUTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
+                <p className="muted mt-1 text-xs">You can switch between English, Mangal and Kruti Dev any time after signing in.</p>
               </div>
               {/* honeypot — hidden from people, filled by bots */}
               <input type="text" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} className="hidden" aria-hidden="true" />
