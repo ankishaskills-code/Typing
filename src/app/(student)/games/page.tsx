@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useApp } from "@/components/AppShell";
 import { GAME_INFO } from "@/components/games/common";
 import { LayoutSelect } from "@/components/typing/LayoutSelect";
 import { PageHeader } from "@/components/ui/bits";
 import { api } from "@/lib/client/api";
+import { savePreferredLayout } from "@/lib/client/preferences";
 import type { GameName } from "@/lib/client/game";
 
 type Summary = { mine: { game: string; best: number; plays: number; level: number }[]; myDailyBest: number | null; today: string };
@@ -14,14 +16,15 @@ export default function GamesPage() {
   const { student, settings } = useApp();
   const [layout, setLayout] = useState(student?.preferred_layout ?? settings.default_layout ?? "en-qwerty");
   const [s, setS] = useState<Summary | null>(null);
+  const router = useRouter();
   useEffect(() => {
-    const saved = localStorage.getItem("tt-game-layout");
-    if (saved) setLayout(saved);
     api<Summary>("/api/games/summary").then(setS).catch(() => setS(null));
   }, []);
+  // keep in step when the language is changed elsewhere (header switcher, profile)
+  useEffect(() => { if (student?.preferred_layout) setLayout(student.preferred_layout); }, [student?.preferred_layout]);
   const change = (v: string) => {
     setLayout(v);
-    localStorage.setItem("tt-game-layout", v);
+    void savePreferredLayout(v).then(() => router.refresh()).catch(() => {});
   };
   return (
     <div>

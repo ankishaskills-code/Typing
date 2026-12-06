@@ -333,6 +333,29 @@ try {
   /* ------------------------------------------------------------------- games */
   if (run("games")) {
     console.log("Games");
+    {
+      // switching language while a game is open must change the on-screen keyboard
+      const sw = await login(STUDENT);
+      const kLabel = () => sw.page.$eval("[data-code=KeyK]", (e) => e.textContent);
+      await sw.page.goto(`${BASE}/games/word-challenge?layout=en-qwerty`);
+      await sw.page.click("[data-testid=game-start]");
+      await sw.page.waitForSelector("[data-code=KeyK]");
+      const en = await kLabel();
+      await sw.page.selectOption("#game-layout", "hi-inscript");
+      await sw.page.waitForURL("**layout=hi-inscript");
+      await sw.page.click("[data-testid=game-start]");
+      await sw.page.waitForSelector("[data-code=KeyK]");
+      check("game page language switch changes the keyboard (English → InScript)", /क/.test(await kLabel()) && !/क/.test(en), `${en} → ${await kLabel()}`);
+      await Promise.all([sw.page.waitForEvent("load"), sw.page.selectOption("[data-testid=header-language]", "hi-krutidev")]);
+      check("header language switch on a game page updates the game", sw.page.url().includes("layout=hi-krutidev"), sw.page.url());
+      await sw.page.click("[data-testid=game-start]");
+      await sw.page.waitForSelector("[data-code=KeyK]");
+      check("Kruti Dev keyboard shown after header switch", /ज्ञ/.test(await kLabel()), await kLabel());
+      await sw.page.goto(`${BASE}/games`);
+      check("games list follows the chosen language", (await sw.page.inputValue("#layout")) === "hi-krutidev");
+      await Promise.all([sw.page.waitForEvent("load"), sw.page.selectOption("[data-testid=header-language]", "en-qwerty")]);
+      await sw.ctx.close();
+    }
     const { ctx, page, errors } = await login(STUDENT);
     await page.goto(`${BASE}/games/accuracy?layout=en-qwerty`);
     await page.click("[data-testid=game-start]");

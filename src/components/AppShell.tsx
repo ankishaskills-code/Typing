@@ -73,8 +73,10 @@ export function AppShell(props: { user: ShellUser; settings: ShellSettings; stud
     try {
       const r = await fetch("/api/me/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preferred_layout: code }) });
       if (!r.ok) throw new Error();
-      localStorage.setItem("tt-game-layout", code);
-      window.location.reload();
+      // pages that carry the language in the URL (games) must switch too, or the old one would win
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("layout")) url.searchParams.set("layout", code);
+      window.location.replace(url.toString());
     } catch {
       setLangBusy(false);
     }
