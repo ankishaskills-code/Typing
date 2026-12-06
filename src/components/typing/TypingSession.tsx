@@ -72,7 +72,18 @@ export function TypingSession(props: TypingSessionProps) {
   const [blurPaused, setBlurPaused] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [showKb, setShowKb] = useState(!props.hideKeyboard);
-  const [variant, setVariant] = useState<KeyboardVariant>(props.keyboardVariant ?? "full");
+  const [variant, setVariantState] = useState<KeyboardVariant>(props.keyboardVariant ?? "full");
+  // remember the student's choice; otherwise pick what fits the screen (phones: compact, tablets: no numpad)
+  useEffect(() => {
+    if (props.keyboardVariant) return;
+    const saved = localStorage.getItem("tt-kb-variant") as KeyboardVariant | null;
+    if (saved === "full" || saved === "standard" || saved === "compact") setVariantState(saved);
+    else setVariantState(window.innerWidth < 700 ? "compact" : window.innerWidth < 1150 ? "standard" : "full");
+  }, [props.keyboardVariant]);
+  const setVariant = (v: KeyboardVariant) => {
+    setVariantState(v);
+    localStorage.setItem("tt-kb-variant", v);
+  };
   const [layoutWarn, setLayoutWarn] = useState(false);
   const fingerWarnings = useRef(0);
   const finishedRef = useRef(false);

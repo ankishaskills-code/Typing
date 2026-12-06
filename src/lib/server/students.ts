@@ -43,12 +43,11 @@ export async function listStudents(user: SessionUser, f: StudentFilters = {}) {
     where.push(`s.id IN (${f.ids.map(() => "?").join(",")})`);
     params.push(...f.ids);
   }
-  return query(
+  const rows = await query<{ id: number } & Record<string, unknown>>(
     `SELECT s.id, u.id AS user_id, u.name, u.username, u.email, u.is_active, s.roll_no, s.batch, s.phone, s.teacher_id, tu.name AS teacher_name,
             s.daily_goal_minutes, s.target_wpm, s.target_accuracy, s.preferred_layout, u.last_login_at, u.created_at,
             (SELECT COUNT(*) FROM test_attempts a WHERE a.student_id = s.id) AS tests,
             (SELECT MAX(net_wpm) FROM test_attempts a WHERE a.student_id = s.id) AS best_wpm,
-            (SELECT ROUND(AVG(x.net_wpm), 1) FROM (SELECT net_wpm FROM typing_statistics t WHERE t.student_id = s.id ORDER BY created_at DESC LIMIT 5) x) AS current_wpm,
             (SELECT ROUND(AVG(accuracy), 1) FROM typing_statistics t WHERE t.student_id = s.id) AS avg_accuracy,
             (SELECT ROUND(COALESCE(SUM(duration_ms), 0) / 60000) FROM typing_statistics t WHERE t.student_id = s.id) AS practice_minutes,
             (SELECT ROUND(COALESCE(SUM(duration_ms), 0) / 60000, 1) FROM typing_statistics t WHERE t.student_id = s.id AND ${localDate("t.created_at", off)} = ${localToday(off)}) AS today_minutes,
@@ -61,4 +60,18 @@ export async function listStudents(user: SessionUser, f: StudentFilters = {}) {
       ORDER BY u.name`,
     params,
   );
+  // "current speed" = average net WPM of the last 5 sessions of 20 s or more (same rule as the student dashboard)
+  const current = new Map<number, number>();
+  if (rows.length) {
+    const ids = rows.map((r) => r.id);
+    const recent = await query<{ student_id: number; wpm: number }>(
+      `SELECT student_id, ROUND(AVG(net_wpm), 1) AS wpm FROM (
+         SELECT student_id, net_wpm, ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY created_at DESC) AS rn
+           FROM typing_statistics WHERE duration_ms >= 20000 AND student_id IN (${ids.map(() => "?").join(",")})
+       ) x WHERE rn <= 5 GROUP BY student_id`,
+      ids,
+    );
+    for (const r of recent) current.set(r.student_id, Number(r.wpm));
+  }
+  return rows.map((r) => ({ ...r, current_wpm: current.get(r.id) ?? null }));
 }

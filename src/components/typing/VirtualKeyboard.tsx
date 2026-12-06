@@ -59,7 +59,7 @@ export const VirtualKeyboard = memo(function VirtualKeyboard(p: VirtualKeyboardP
   const gap = Math.max(2, u * 0.07);
 
   return (
-    <div ref={wrap} className="w-full select-none" aria-label="On-screen keyboard">
+    <div ref={wrap} className="w-full min-w-0 select-none [contain:inline-size]" aria-label="On-screen keyboard">
       <div className="relative mx-auto" style={{ width: WIDTH[variant] * u, height: height * u, ["--u" as string]: `${u}px` }}>
         {keys.map((k) => {
           const f = FINGERS[k.finger];

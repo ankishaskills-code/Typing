@@ -28,7 +28,7 @@ export function ResultPanel({ stats, title, engine, children, fingerWarnings }: 
         {rows.map(([l, v], i) => (
           <div key={l} className={`rounded-xl p-3 ${i < 4 ? "bg-brand-50 dark:bg-brand-950/60" : "bg-slate-50 dark:bg-slate-800/60"}`}>
             <div className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{l}</div>
-            <div className="text-xl font-bold tabular-nums" data-result={l}>{v}</div>
+            <div className="text-xl font-bold tabular-nums" data-result={l.toLowerCase().replace(/\s+/g, "-")}>{v}</div>
           </div>
         ))}
       </div>
