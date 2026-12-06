@@ -156,7 +156,8 @@ function prepareWordwise(layout: LayoutCode, text: string, encode: (s: string) =
 function prepareKrutiDev(text: string): PreparedText {
   const t = normalizeText(text);
   // Allow passages already written in Kruti Dev encoding (ASCII) as well as Unicode.
-  const keys = /[\u0900-\u097F]/.test(t) ? t.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? w : krutiEncode(w))).join("") : t;
+  // Words are converted one by one, so a text that mixes both encodings also works.
+  const keys = /[\u0900-\u097F]/.test(t) ? t.split(/(\s+)/).map((w) => (/[\u0900-\u097F]/.test(w) ? krutiEncode(w) : w)).join("") : t;
   const segments: Segment[] = [...keys].map((ch, i) => ({ text: ch, start: i, end: i + 1 }));
   return { layout: "hi-krutidev", text: t, keys, segments, charLevel: true, font: "krutidev" };
 }
