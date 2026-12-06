@@ -20,7 +20,21 @@ Password ki jagah token paste karein.
 mkdir -p /var/www && cd /var/www && git clone https://github.com/ankishaskills-code/typing.git && cd typing
 ```
 
-## Step 3 — Ek command se sab install
+## Step 3 — Pehle check (kuch nahi badalta)
+```bash
+bash deploy/check.sh
+```
+Iska output mujhe bhej sakte hain — isse pata chalega server par kaunsa web server, database aur Node.js pehle se hai.
+
+**Server par pehli website already chal rahi ho to:** script use nahi chhedti —
+- pehle se Nginx ya Apache ho to wahi use hota hai; sirf `typing.ankisha.in` ki apni alag config file banti hai,
+  aur config test fail ho to wo file hata di jati hai (baaki sites waisi hi rehti hain);
+- pehle se MySQL/MariaDB ho to naya install nahi hota — usi me alag database `typing_tutor` aur alag user banta hai
+  (root password maanga ja sakta hai);
+- pehle se Node.js (18.18+) ho to use badla nahi jata;
+- app alag port **3100** par chalta hai, PM2 me alag naam `typing-tutor` se; SSL sirf `typing.ankisha.in` ke liye banta hai.
+
+## Step 4 — Ek command se sab install
 Apna email daalein (SSL certificate ke liye):
 ```bash
 sudo bash deploy/install.sh typing.ankisha.in apna-email@gmail.com
@@ -50,8 +64,8 @@ pm2 restart typing-tutor
 ```
 
 ## Agar dikkat aaye
-- **"Port 80 is used by another web server (Apache?)"** — server par Apache chal raha hai. Apache me ek
-  VirtualHost bana kar `http://127.0.0.1:3100` par ProxyPass karna hoga; error mujhe bhejiye, main config de dunga.
+- **"A hosting control panel is installed"** — server par panel (cPanel, Plesk, Hestia, CyberPanel, aaPanel…) hai;
+  site panel se jodni hogi taaki panel manual badlav na mitaye. `check.sh` ka output bhejiye, main us panel ke steps de dunga.
 - **"Port 3100 is already in use"** — doosra port do: `PORT=3200 sudo -E bash deploy/install.sh typing.ankisha.in email`
 - **SSL failed** — DNS abhi update nahi hua; 30 minute baad `certbot --nginx -d typing.ankisha.in` chalayein.
 - Koi bhi error aaye to uska screenshot / text bhejiye (password ya token kabhi mat bhejiye).
