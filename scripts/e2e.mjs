@@ -383,6 +383,21 @@ try {
       await page.waitForTimeout(1100);
       check("the blast clears itself", (await page.$$eval("[data-testid=word-blast]", (els) => els.length)) === 0);
     }
+    {
+      // change the game's language dropdown, start with Enter and type: keys must reach the game
+      await page.goto(`${BASE}/games/falling-words?layout=hi-inscript`);
+      await page.selectOption("#game-layout", "en-qwerty");
+      await page.waitForURL("**layout=en-qwerty");
+      await page.focus("#game-layout");
+      await page.keyboard.press("Enter");
+      await page.waitForSelector("[data-testid=game-board]");
+      await page.waitForTimeout(3000);
+      const w = await page.$eval("[data-testid=game-board] > div.absolute.rounded-lg", (e) => e.textContent.trim());
+      await page.keyboard.type(w, { delay: 50 });
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(120);
+      check("falling words take keys after changing the language dropdown", (await page.$$eval("[data-testid=word-blast]", (els) => els.length)) === 1, `"${w}"`);
+    }
     await shot(page, "falling-words");
     const summary = await api(page, "/api/games/summary");
     check("game score stored", summary.data.mine.some((m) => m.game === "accuracy"));

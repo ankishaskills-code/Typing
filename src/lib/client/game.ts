@@ -124,6 +124,12 @@ export class GameRecorder {
 }
 
 /** Window-level key listener for games: maps physical keys to layout tokens and blocks browser shortcuts while active. */
+/** Keys that type something (not navigation of a focused control: arrows, Tab, Enter, Escape, F-keys). */
+export function typingKey(e: KeyboardEvent): boolean {
+  if (e.ctrlKey || e.metaKey) return false;
+  return !/^(Arrow|Tab$|Enter$|NumpadEnter$|Escape$|F\d|Home$|End$|Page)/.test(e.code);
+}
+
 export function useGameKeys(active: boolean, layout: LayoutCode, onToken: (token: string, e: KeyboardEvent) => void, onBackspace?: () => void) {
   const cb = useRef(onToken);
   cb.current = onToken;
@@ -133,7 +139,13 @@ export function useGameKeys(active: boolean, layout: LayoutCode, onToken: (token
     if (!active) return;
     const h = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      // a language <select> keeps focus after it is changed: typing must reach the game, not
+      // pick another option by its first letter, so the select gives up focus here
+      if (t?.tagName === "SELECT") {
+        if (!typingKey(e)) return;
+        t.blur();
+      }
       if (e.code === "Space" || e.code === "Quote" || e.code === "Slash" || e.code === "Backspace" || e.code === "Tab") e.preventDefault();
       if (e.repeat && e.code !== "Backspace") return;
       if (e.code === "Backspace") {

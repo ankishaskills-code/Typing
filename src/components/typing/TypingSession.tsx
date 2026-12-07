@@ -4,6 +4,7 @@ import { TypingEngine } from "@/typing/engine";
 import { getLayout, keyForToken, prepareKrutiFallback, tokenFromEvent, type LayoutCode, type PreparedText } from "@/typing/layouts";
 import { FINGERS, KEY_BY_CODE, recommendedShift, type Finger } from "@/typing/keyboard";
 import type { FullStats } from "@/typing/metrics";
+import { typingKey } from "@/lib/client/game";
 import { playKey } from "@/lib/client/sound";
 import { krutiDevAvailable } from "@/lib/client/fonts";
 import { useKeyboardState } from "@/hooks/useKeyboardState";
@@ -185,7 +186,10 @@ export function TypingSession(props: TypingSessionProps) {
   // keyboard input
   useEffect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (isEditable(ev.target)) return;
+      // a layout <select> keeps focus after use: typing goes to the session, not the select
+      const sel = ev.target as HTMLElement | null;
+      if (sel?.tagName === "SELECT" && typingKey(ev)) sel.blur();
+      else if (isEditable(ev.target)) return;
       const e = engineRef.current;
       if (e.finished) return;
       if (ev.isComposing || ev.key === "Process") {

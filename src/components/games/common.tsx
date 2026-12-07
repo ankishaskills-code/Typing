@@ -160,6 +160,8 @@ export function GameIntro({ game, onStart, extra }: { game: GameName; onStart: (
     const h = (e: KeyboardEvent) => {
       if (e.key === "Enter") {
         e.preventDefault();
+        // starting from a focused language dropdown: hand the keys to the game
+        if (document.activeElement instanceof HTMLSelectElement) document.activeElement.blur();
         onStart();
       }
     };
