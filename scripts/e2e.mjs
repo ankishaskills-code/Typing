@@ -406,6 +406,25 @@ try {
   }
 
   /* --------------------------------------------------------- staff screens */
+  if (run("visitors")) {
+    // anonymous browser: footer counter appears, a new browser counts once, reloads add only views
+    // (a normal browser name: headless browsers are treated as bots and not counted)
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" });
+    const page = await ctx.newPage();
+    const read = async () => {
+      await page.waitForSelector("[data-testid=visitor-counter]");
+      return Number((await page.textContent("[data-testid=visitors-total]")).replace(/\D/g, ""));
+    };
+    const before = (await (await page.request.get(`${BASE}/api/visit`)).json()).total;
+    await page.goto(`${BASE}/login`);
+    const first = await read();
+    check("visitor counter shown at the bottom of the login page", first >= 1, `total ${first}`);
+    check("a new browser is counted as one visitor", first === before + 1, `${before} → ${first}`);
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto(`${BASE}/signup`);
+    check("the same browser is not counted twice", (await read()) === first);
+    await ctx.close();
+  }
   if (run("staff")) {
     console.log("Teacher and admin screens");
     const t = await login(TEACHER);

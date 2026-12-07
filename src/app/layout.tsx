@@ -4,6 +4,7 @@ import "@fontsource/noto-sans-devanagari/600.css";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { VisitorCounter } from "@/components/VisitorCounter";
 
 export const metadata: Metadata = {
   title: { default: "TypeMaster Pro – Typing Tutor", template: "%s · TypeMaster Pro" },
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen font-sans">
         <ToastProvider>{children}</ToastProvider>
+        <VisitorCounter />
         <ServiceWorker />
       </body>
     </html>
