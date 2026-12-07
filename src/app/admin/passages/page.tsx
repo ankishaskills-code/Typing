@@ -46,9 +46,9 @@ function PassageForm({ initial, id, onDone, onCancel }: { initial: Form; id: num
         <label className="label" htmlFor="p-content">Passage text *</label>
         <textarea id="p-content" className={`input min-h-56 text-base ${f.encoding === "en" ? "font-typing" : f.encoding === "hi" ? "font-mangal" : "font-krutidev"}`} required minLength={20} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} />
         <p className="muted mt-1 text-xs">
-          {f.encoding === "hi" && "Unicode Hindi passages are used by InScript, Remington (GAIL), Kruti Dev and Phonetic tests — each converts it to its own keys."}
+          {f.encoding === "hi" && "Unicode Hindi passages are used by Mangal InScript and Kruti Dev tests — each converts it to its own keys."}
           {f.encoding === "krutidev" && "Paste text typed in the Kruti Dev 010 font (it looks like Latin letters in other fonts). It is used only for Kruti Dev practice and tests."}
-          {f.encoding === "en" && "English passages are used by QWERTY, Dvorak and Colemak tests."}
+          {f.encoding === "en" && "English passages are used by English (QWERTY) tests."}
           {" "}{f.content.split(/\s+/).filter(Boolean).length} words.
         </p>
         {f.encoding === "krutidev" && f.content.length > 0 && (

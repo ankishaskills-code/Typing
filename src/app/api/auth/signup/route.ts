@@ -33,6 +33,8 @@ export const POST = route({ roles: "public", body }, async ({ req, body }) => {
   );
   if (taken) throw new HttpError(409, taken.username === body.username ? "This username is already taken — please choose another." : "An account with this email already exists. Please sign in.");
 
+  const enabled = await queryOne("SELECT code FROM keyboard_layouts WHERE code = ? AND is_enabled = 1", [body.preferred_layout]);
+  if (!enabled) throw new HttpError(400, "This keyboard layout is not offered");
   const hash = await hashPassword(body.password);
   const userId = await transaction(async (c) => {
     const u = await execute("INSERT INTO users (name, username, email, password_hash, role) VALUES (?,?,?,?, 'student')", [body.name, body.username, body.email, hash], c);

@@ -4,22 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthHero, type Brand } from "@/components/AuthHero";
 
-const LAYOUTS: [string, string][] = [
-  ["en-qwerty", "English"],
-  ["hi-inscript", "Hindi — Mangal (InScript)"],
-  ["hi-remington", "Hindi — Mangal (Remington GAIL)"],
-  ["hi-krutidev", "Hindi — Kruti Dev 010"],
-];
 
 export default function SignupPage() {
   const router = useRouter();
   const [brand, setBrand] = useState<Brand | null>(null);
+  const [layouts, setLayouts] = useState<{ code: string; name: string }[]>([{ code: "en-qwerty", name: "English (QWERTY)" }]);
   const [f, setF] = useState({ name: "", username: "", email: "", phone: "", password: "", confirm: "", preferred_layout: "en-qwerty", website: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     fetch("/api/settings/public").then((r) => r.json()).then(setBrand).catch(() => {});
+    fetch("/api/layouts").then((r) => r.json()).then((d) => d.layouts?.length && setLayouts(d.layouts)).catch(() => {});
   }, []);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
@@ -89,7 +85,7 @@ export default function SignupPage() {
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="su-layout">I want to learn</label>
                 <select id="su-layout" className="input" value={f.preferred_layout} onChange={set("preferred_layout")}>
-                  {LAYOUTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  {layouts.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
                 </select>
                 <p className="muted mt-1 text-xs">You can switch between English, Mangal and Kruti Dev any time after signing in.</p>
               </div>

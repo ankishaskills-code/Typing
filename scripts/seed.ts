@@ -38,13 +38,15 @@ async function main() {
   });
   await db.query("SET time_zone = '+00:00'");
 
-  // keyboard layouts
+  // keyboard layouts (only English QWERTY, InScript and Kruti Dev are on for a new installation;
+  // an existing installation keeps whatever the admin chose)
+  const OFF_BY_DEFAULT = new Set(["hi-remington", "hi-phonetic", "en-dvorak", "en-colemak"]);
   for (const [i, code] of LAYOUT_CODES.entries()) {
     const l = LAYOUTS[code];
     await db.query(
-      `INSERT INTO keyboard_layouts (code, name, language, input_method, description, is_enabled, sort_order) VALUES (?,?,?,?,?,1,?)
+      `INSERT INTO keyboard_layouts (code, name, language, input_method, description, is_enabled, sort_order) VALUES (?,?,?,?,?,?,?)
        ON DUPLICATE KEY UPDATE name = VALUES(name), language = VALUES(language), input_method = VALUES(input_method), description = VALUES(description)`,
-      [code, l.name, l.language, l.inputMethod, l.description, i],
+      [code, l.name, l.language, l.inputMethod, l.description, OFF_BY_DEFAULT.has(code) ? 0 : 1, i],
     );
   }
 
@@ -79,9 +81,9 @@ async function main() {
     const [rows] = await db.query("SELECT id FROM lessons WHERE slug = ?", [l.slug]);
     if ((rows as unknown[]).length) continue;
     const [r] = await db.query(
-      `INSERT INTO lessons (slug, title, level, layout, sort_order, instructions, focus_keys, min_accuracy, min_wpm, stop_on_error, auto_indent, created_by)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-      [l.slug, l.title, l.level, l.layout, order, l.instructions, l.focus_keys ?? null, l.min_accuracy ?? 90, l.min_wpm ?? 0, l.stop_on_error ? 1 : 0, l.auto_indent ? 1 : 0, adminId],
+      `INSERT INTO lessons (slug, title, level, layout, sort_order, instructions, focus_keys, min_accuracy, min_wpm, stop_on_error, auto_indent, is_active, created_by)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [l.slug, l.title, l.level, l.layout, order, l.instructions, l.focus_keys ?? null, l.min_accuracy ?? 90, l.min_wpm ?? 0, l.stop_on_error ? 1 : 0, l.auto_indent ? 1 : 0, OFF_BY_DEFAULT.has(l.layout) ? 0 : 1, adminId],
     );
     const lessonId = (r as mysql.ResultSetHeader).insertId;
     for (const [i, content] of l.exercises.entries()) {
@@ -111,8 +113,8 @@ async function main() {
   for (const t of TESTS) {
     const [rows] = await db.query("SELECT id FROM typing_tests WHERE title = ?", [t.title]);
     if ((rows as unknown[]).length) continue;
-    await db.query("INSERT INTO typing_tests (title, description, layout, duration_seconds, difficulty, allow_backspace, created_by) VALUES (?,?,?,?,?,?,?)", [
-      t.title, t.description, t.layout, t.duration_seconds, t.difficulty, t.allow_backspace ? 1 : 0, adminId,
+    await db.query("INSERT INTO typing_tests (title, description, layout, duration_seconds, difficulty, allow_backspace, is_active, created_by) VALUES (?,?,?,?,?,?,?,?)", [
+      t.title, t.description, t.layout, t.duration_seconds, t.difficulty, t.allow_backspace ? 1 : 0, OFF_BY_DEFAULT.has(t.layout) ? 0 : 1, adminId,
     ]);
   }
 

@@ -199,7 +199,7 @@ export const LAYOUTS: Record<LayoutCode, LayoutDef> = {
     labels: remingtonLabels, keyMap: QWERTY, decode: krutiDecode, prepare: (t) => prepareWordwise("hi-remington", t, krutiEncode), font: "mangal", fontClass: "font-mangal",
   },
   "hi-krutidev": {
-    code: "hi-krutidev", name: "Hindi Kruti Dev 010 (Remington)", language: "hi", inputMethod: "remington",
+    code: "hi-krutidev", name: "Hindi Kruti Dev 010", language: "hi", inputMethod: "remington",
     description: "Legacy Kruti Dev 010 font with the Remington typewriter layout, as used in SSC/state typing tests. Text is displayed in Kruti Dev glyphs.",
     labels: remingtonLabels, keyMap: QWERTY, decode: krutiDecode, prepare: prepareKrutiDev, font: "krutidev", fontClass: "font-krutidev",
   },

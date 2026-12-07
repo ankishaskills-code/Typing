@@ -2,8 +2,9 @@
 
 A complete typing tutor with a live virtual keyboard, a structured course, timed tests with official result
 reports and certificates, practice modes, games, student dashboards, and teacher and admin panels.
-It supports **English**, **Hindi Mangal (InScript, Unicode)**, **Hindi Mangal Remington (GAIL)**,
-**Hindi Kruti Dev 010** and **Hindi Phonetic**.
+It offers **English (QWERTY)**, **Hindi Mangal (InScript, Unicode)** and **Hindi Kruti Dev 010**.
+(Mangal Remington GAIL, Hindi Phonetic, Dvorak and Colemak are built in but switched off; an admin can turn
+one back on under Admin → Layouts.)
 
 Stack: Next.js 15 (App Router, React 19, TypeScript), Tailwind CSS 4, MySQL/MariaDB (mysql2), JWT sessions
 in httpOnly cookies, bcrypt password hashing, Zod validation on every request, Recharts, jsPDF and ExcelJS.
@@ -107,7 +108,7 @@ The E2E suite covers the QA checklist:
 
 **Students**
 - **Dashboard**: daily goal ring and streak, practice time, lessons completed, current speed, best WPM, average accuracy, tests taken, speed/accuracy trend charts, daily history, weak/strong keys with a keyboard heat-map, achievements, teacher assignments.
-- **Lessons**: 33 lessons from the home row to programming, business letters and exam speed, in seven layouts. Each has instructions, exercises, pass rules (accuracy/WPM), stop-on-error for beginners and auto-indent for code.
+- **Lessons**: 28 lessons from the home row to programming, business letters and exam speed, in English, Mangal InScript and Kruti Dev. Each has instructions, exercises, pass rules (accuracy/WPM), stop-on-error for beginners and auto-indent for code.
 - **Tests**: institute tests plus quick tests (1/2/3/5/10/15 minutes or custom), a 3-2-1 countdown, pause on window blur, a full-screen option, optional no-backspace mode, and random passages.
 - **Result report**: gross/net WPM, CPM, accuracy, correct/incorrect characters and words, errors, backspaces and grade. A comparison of the target text with what was typed shows mistakes. Includes PDF download, print, and a certificate with public verification at `/verify/<number>`.
 - **Practice**: 12 modes — home/top/bottom rows, numbers, symbols, select specific keys (click them on the keyboard), auto-detected weak keys, common words, sentences, paragraphs, code and custom text or `.txt` upload.

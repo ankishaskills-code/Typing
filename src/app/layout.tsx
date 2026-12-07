@@ -7,7 +7,7 @@ import { ServiceWorker } from "@/components/ServiceWorker";
 
 export const metadata: Metadata = {
   title: { default: "TypeMaster Pro – Typing Tutor", template: "%s · TypeMaster Pro" },
-  description: "Professional typing tutor for English, Hindi Mangal (InScript & Remington) and Kruti Dev.",
+  description: "Professional typing tutor for English, Hindi Mangal (InScript) and Kruti Dev.",
   manifest: "/manifest.webmanifest",
 };
 export const viewport: Viewport = { themeColor: "#2547ea", width: "device-width", initialScale: 1 };
