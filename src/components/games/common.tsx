@@ -96,7 +96,7 @@ export function useWordTyper(rec: React.RefObject<GameRecorder>, opts: { onWordD
         if (token === " " || token === "\n") {
           r.word(word.text, token === " ");
           if (token === "\n") r.key("\n", true);
-          playKey("space");
+          playKey("blast");
           posRef.current = 0;
           setPos(0);
           o.current.onWordDone(word);

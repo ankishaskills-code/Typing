@@ -372,6 +372,17 @@ try {
     await page.waitForTimeout(3500);
     const words = await page.$$eval("[data-testid=game-board] > div.absolute.rounded-lg", (els) => els.length);
     check("falling words spawn and move", words >= 1, `${words} words on the board`);
+    {
+      const before = await page.$$eval("[data-testid=game-board] > div.absolute.rounded-lg", (els) => els.length);
+      const w = await page.$eval("[data-testid=game-board] > div.absolute.rounded-lg", (e) => e.textContent.trim());
+      await page.keyboard.type(w, { delay: 50 });
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(120);
+      const blasts = await page.$$eval("[data-testid=word-blast]", (els) => els.length);
+      check("a typed falling word blasts and disappears", blasts === 1, `"${w}" (${before} words before)`);
+      await page.waitForTimeout(1100);
+      check("the blast clears itself", (await page.$$eval("[data-testid=word-blast]", (els) => els.length)) === 0);
+    }
     await shot(page, "falling-words");
     const summary = await api(page, "/api/games/summary");
     check("game score stored", summary.data.mine.some((m) => m.game === "accuracy"));

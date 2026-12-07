@@ -5,6 +5,7 @@ import { playKey } from "@/lib/client/sound";
 import { getLayout, type LayoutCode } from "@/typing/layouts";
 import { Chip, GameIntro, GameKeyboard, GameOver, useSubmitGame, useWordTyper, WordView } from "./common";
 import { wordSource } from "./QueueGame";
+import { Blast, BLAST_MS } from "./Blast";
 
 type Faller = GameWord & { x: number; y: number };
 
@@ -38,14 +39,22 @@ export function FallingWords({ layout }: { layout: LayoutCode }) {
     setSaved(await submit(rec.current, "falling-words", scoreRef.current, levelRef.current));
   }, [submit]);
 
+  const [blasts, setBlasts] = useState<{ id: number; x: number; y: number; text: string; points: number }[]>([]);
   const typer = useWordTyper(rec, {
     onWordDone: (w) => {
+      const at = words.current.find((f) => f.id === w.id);
       words.current = words.current.filter((f) => f.id !== w.id);
       setLocked(null);
       cleared.current++;
       const lv = 1 + Math.floor(cleared.current / 10);
       setLevel(lv);
-      setScore((s) => s + Math.round(w.keys.length * 10 * (1 + (lv - 1) * 0.25)));
+      const points = Math.round(w.keys.length * 10 * (1 + (lv - 1) * 0.25));
+      setScore((s) => s + points);
+      // the finished word explodes where it was
+      if (at) {
+        setBlasts((b) => [...b, { id: w.id, x: at.x, y: at.y, text: w.text, points }]);
+        setTimeout(() => setBlasts((b) => b.filter((x) => x.id !== w.id)), BLAST_MS + 250);
+      }
     },
   });
 
@@ -63,6 +72,7 @@ export function FallingWords({ layout }: { layout: LayoutCode }) {
     setScore(0);
     setLevel(1);
     setLocked(null);
+    setBlasts([]);
     typerRef.current.reset();
     setSaved(null);
     setPhase("play");
@@ -166,6 +176,9 @@ export function FallingWords({ layout }: { layout: LayoutCode }) {
           >
             {f.id === locked ? <WordView word={f} pos={typer.pos} layout={layout} /> : <span className="text-xl font-semibold">{f.text}</span>}
           </div>
+        ))}
+        {blasts.map((b) => (
+          <Blast key={b.id} text={b.text} points={b.points} fontClass={hi ? "font-mangal" : "font-typing"} className="z-20 -translate-x-1/2" style={{ left: `${b.x}%`, top: `${b.y}%` }} />
         ))}
         <div className="absolute inset-x-0 bottom-0 h-2 bg-rose-400/70" />
         {lockedWord && typer.pos >= lockedWord.keys.length && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-brand-600 px-3 py-1 text-sm font-semibold text-white">Press Space ␣</div>}
