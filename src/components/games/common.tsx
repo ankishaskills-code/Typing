@@ -175,7 +175,7 @@ export function GameIntro({ game, onStart, extra }: { game: GameName; onStart: (
       <p className="muted mx-auto mt-3 max-w-md text-sm">{g.how}</p>
       {extra}
       <button className="btn-primary mt-6 px-8 py-3 text-base" onClick={onStart} data-testid="game-start">Start (Enter)</button>
-      <div className="mt-4"><Link href="/games" className="text-sm text-slate-500 hover:underline">← All games</Link></div>
+      <div className="mt-4"><Link href="/games" className="btn-secondary gap-1.5 px-6 py-2.5 text-base">🎮 ← All games</Link></div>
     </div>
   );
 }
@@ -196,7 +196,7 @@ export function GameOver({ game, score, level, rec, extra, onAgain, saved }: { g
       <p className="muted mt-4 text-xs">{saved === null ? "Saving score…" : saved ? "Score saved to your progress." : rec.words.length ? "Score could not be saved online (it is queued if you are offline)." : "No words finished — nothing to save."}</p>
       <div className="mt-6 flex justify-center gap-3">
         <button className="btn-primary" onClick={onAgain} data-testid="game-again">Play again</button>
-        <Link href="/games" className="btn-secondary">All games</Link>
+        <Link href="/games" className="btn-secondary">🎮 All games</Link>
       </div>
     </div>
   );

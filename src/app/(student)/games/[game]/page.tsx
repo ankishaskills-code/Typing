@@ -37,7 +37,7 @@ function Game({ game }: { game: string }) {
   }
   const controls = (
     <>
-      <Link href="/games" className="btn-ghost btn-sm">← All games</Link>
+      <Link href="/games" className="btn-secondary shrink-0 gap-1.5 px-4 py-2 text-sm font-semibold" data-testid="all-games">🎮 ← All games</Link>
       <label className="flex items-center gap-2 text-sm font-medium" htmlFor="game-layout">Language <span className="w-60 max-w-[60vw]"><LayoutSelect id="game-layout" value={layout} onChange={change} /></span></label>
     </>
   );

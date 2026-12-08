@@ -137,7 +137,7 @@ export function TypingRace({ layout }: { layout: LayoutCode }) {
         <div className="mt-6 flex justify-center gap-3">
           <button className="btn-primary" onClick={start} data-testid="game-again">Race again</button>
           <button className="btn-secondary" onClick={() => setPhase("intro")}>Change level</button>
-          <Link href="/games" className="btn-ghost">All games</Link>
+          <Link href="/games" className="btn-secondary">🎮 All games</Link>
         </div>
       </div>
     );
@@ -238,7 +238,7 @@ export function DailyChallenge({ layout }: { layout: LayoutCode }) {
         {board}
         <div className="mt-6 flex justify-center gap-3">
           <button className="btn-primary" onClick={() => { setRun((x) => x + 1); setPhase("play"); }}>Try again</button>
-          <Link href="/games" className="btn-secondary">All games</Link>
+          <Link href="/games" className="btn-secondary">🎮 All games</Link>
         </div>
       </div>
     );
